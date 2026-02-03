@@ -31,5 +31,5 @@ function App() {
     </>
   )
 }
-
+// Proje kurulumu ve altyapı çalışmaları tamamlandı.
 export default App
