@@ -1,32 +1,32 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import './index.css' // Tailwind stilleri buradan yükleniyor
-
-// 1. TanStack Query İstemcisi
-const queryClient = new QueryClient()
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import LoginPage from './pages/auth/LoginPage';
+import RegisterPage from './pages/auth/RegisterPage';
+import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
+import DashboardPage from './pages/dashboard/DashboardPage';
+import PrivateRoute from './routes/PrivateRoute';
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      {/* 2. Tailwind Test Alanı */}
-      <div className="flex min-h-screen items-center justify-center bg-slate-100">
-        <div className="p-10 bg-white rounded-xl shadow-2xl text-center border border-slate-200">
-          
-          <h1 className="text-4xl font-extrabold text-blue-600 mb-4">
-            🚀 Kurulum Başarılı!
-          </h1>
-          
-          <p className="text-slate-600 text-lg mb-6">
-            Tailwind CSS v4, TanStack Query ve yapılandırman sorunsuz çalışıyor.
-          </p>
+    <BrowserRouter>
+      <Routes>
+        {/* PUBLIC ROUTES (Herkesin görebileceği sayfalar) */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-          <div className="inline-block bg-green-100 text-green-700 px-4 py-2 rounded-full font-medium text-sm">
-            Kodlamaya başlamaya hazırsın
-          </div>
+        {/* PRIVATE ROUTES (Sadece giriş yapmış kullanıcılar) */}
+        {/* Token yoksa bu bloğun içine giremez, Login'e atılır */}
+        <Route element={<PrivateRoute />}>
+            {/* Ana dizine girince direkt dashboard'a at */}
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+        </Route>
 
-        </div>
-      </div>
-    </QueryClientProvider>
-  )
+        {/* Tanımsız bir sayfaya gidilirse login'e at (404 yerine) */}
+        <Route path="*" element={<Navigate to="/login" />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
