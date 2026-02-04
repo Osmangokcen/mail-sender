@@ -91,7 +91,7 @@ function LoginPage() {
               />
               <div className="flex justify-end">
                 <Link 
-                  to="/forgot_password" 
+                  to="/forgot-password" 
                   className="text-xs text-blue-600 hover:underline"
                 >
                   Şifremi unuttum
