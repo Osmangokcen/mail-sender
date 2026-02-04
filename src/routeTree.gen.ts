@@ -11,7 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as Forget_passwordRouteImport } from './routes/forget_password'
+import { Route as Forgot_passwordRouteImport } from './routes/forgot_password'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 
@@ -25,9 +25,9 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Forget_passwordRoute = Forget_passwordRouteImport.update({
-  id: '/forget_password',
-  path: '/forget_password',
+const Forgot_passwordRoute = Forgot_passwordRouteImport.update({
+  id: '/forgot_password',
+  path: '/forgot_password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -44,14 +44,14 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
-  '/forget_password': typeof Forget_passwordRoute
+  '/forgot_password': typeof Forgot_passwordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
-  '/forget_password': typeof Forget_passwordRoute
+  '/forgot_password': typeof Forgot_passwordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
 }
@@ -59,20 +59,20 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
-  '/forget_password': typeof Forget_passwordRoute
+  '/forgot_password': typeof Forgot_passwordRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dashboard' | '/forget_password' | '/login' | '/register'
+  fullPaths: '/' | '/dashboard' | '/forgot_password' | '/login' | '/register'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/forget_password' | '/login' | '/register'
+  to: '/' | '/dashboard' | '/forgot_password' | '/login' | '/register'
   id:
     | '__root__'
     | '/'
     | '/dashboard'
-    | '/forget_password'
+    | '/forgot_password'
     | '/login'
     | '/register'
   fileRoutesById: FileRoutesById
@@ -80,7 +80,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
-  Forget_passwordRoute: typeof Forget_passwordRoute
+  Forgot_passwordRoute: typeof Forgot_passwordRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
 }
@@ -101,11 +101,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/forget_password': {
-      id: '/forget_password'
-      path: '/forget_password'
-      fullPath: '/forget_password'
-      preLoaderRoute: typeof Forget_passwordRouteImport
+    '/forgot_password': {
+      id: '/forgot_password'
+      path: '/forgot_password'
+      fullPath: '/forgot_password'
+      preLoaderRoute: typeof Forgot_passwordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -128,7 +128,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
-  Forget_passwordRoute: Forget_passwordRoute,
+  Forgot_passwordRoute: Forgot_passwordRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
 }

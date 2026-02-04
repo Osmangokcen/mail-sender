@@ -22,12 +22,15 @@ function LoginPage() {
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
+    
     setIsLoading(true)
     console.log("Controller tetiklendi. Veriler:", { username, password });
 
-    setTimeout(() => {
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
       const dummyResponse = {
         success: true,
         token: 'demo-token-123',
@@ -36,10 +39,19 @@ function LoginPage() {
 
       if (dummyResponse.success) {
         localStorage.setItem('token', dummyResponse.token);
-        setIsLoading(false);
-        navigate({ to: '/dashboard' });
+        await navigate({ to: '/dashboard' });
+      } else {
+        throw new Error("Giriş başarısız");
       }
-    }, 1000);
+
+    } catch (error) {
+      
+      console.error("Hata oluştu:", error);
+
+    } finally {
+      
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -79,7 +91,7 @@ function LoginPage() {
               />
               <div className="flex justify-end">
                 <Link 
-                  to="/forget_password" 
+                  to="/forgot_password" 
                   className="text-xs text-blue-600 hover:underline"
                 >
                   Şifremi unuttum
