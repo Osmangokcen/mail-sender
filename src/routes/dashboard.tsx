@@ -1,38 +1,47 @@
-import { createFileRoute, useNavigate, redirect } from '@tanstack/react-router'
+"use client"
+
+import { useEffect, useState } from "react"
+import { createFileRoute } from '@tanstack/react-router'
+import { columns, type EmailLog } from "@/components/columns"
+import { DataTable } from "@/components/data-table"
 
 export const Route = createFileRoute('/dashboard')({
-  beforeLoad: ({ location }) => {
-    const token = localStorage.getItem('token')
-    if (!token) {
-      throw redirect({
-        to: '/login',
-        search: {
-          redirect: location.href,
-        },
-      })
-    }
-  },
   component: Dashboard,
 })
 
 function Dashboard() {
-  const navigate = useNavigate()
+  const [data, setData] = useState<EmailLog[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
-  const handleLogout = () => {
-    localStorage.removeItem('token')
-    navigate({ to: '/login' })
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const rawData: EmailLog[] = [
+          { id: "1", status: "success", email: "test@example.com", subject: "Hoşgeldin", date: "06.02.2026" },
+          { id: "2", status: "pending", email: "bekleyen@example.com", subject: "Fatura", date: "06.02.2026" },
+          { id: "3", status: "failed", email: "hata@example.com", subject: "Rapor", date: "05.02.2026" }
+        ]
+        
+        
+        setData(rawData)
+      } catch (error) {
+        console.error("Veri hatası:", error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchData()
+  }, [])
+
+  if (isLoading) {
+    return <div className="p-10 text-center">Veriler yükleniyor...</div>
   }
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-green-50">
-      <h1 className="text-3xl font-bold text-green-700">🎉 Hoşgeldin Dashboard!</h1>
-      <p>TanStack Router ile Güvenli Bölge</p>
-      <button 
-        onClick={handleLogout}
-        className="mt-4 bg-red-500 text-white px-4 py-2 rounded"
-      >
-        Çıkış Yap
-      </button>
+    <div className="container mx-auto py-10">
+      <h1 className="text-2xl font-bold mb-5">Son E-posta Hareketleri</h1>
+      <DataTable columns={columns} data={data} />
     </div>
   )
 }
