@@ -18,7 +18,8 @@ export const Route = createFileRoute('/login')({
 
 function LoginPage() {
   const navigate = useNavigate()
-  const [username, setUsername] = useState('')
+  
+  const [email, setEmail] = useState('') 
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -26,7 +27,8 @@ function LoginPage() {
     e.preventDefault()
     
     setIsLoading(true)
-    console.log("Controller tetiklendi. Veriler:", { username, password });
+    
+    console.log("Login isteği:", { email, password });
 
     try {
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -37,6 +39,7 @@ function LoginPage() {
         user: { name: 'Osman Gökçen', role: 'Intern' }
       };
 
+      
       if (dummyResponse.success) {
         localStorage.setItem('token', dummyResponse.token);
         await navigate({ to: '/dashboard' });
@@ -45,11 +48,8 @@ function LoginPage() {
       }
 
     } catch (error) {
-      
       console.error("Hata oluştu:", error);
-
     } finally {
-      
       setIsLoading(false)
     }
   }
@@ -62,20 +62,20 @@ function LoginPage() {
             Aselsis Mail Sender
           </CardTitle>
           <CardDescription className="text-center">
-            Giriş yapmak için bilgilerinizi kullanın
+            Giriş yapmak için e-posta adresinizi kullanın
           </CardDescription>
         </CardHeader>
         
         <form onSubmit={handleLogin}>
           <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="username">Kullanıcı Adı</Label>
+            <div className="grid gap-2">              
+              <Label htmlFor="email">E-posta</Label>
               <Input 
-                id="username" 
-                type="text" 
-                placeholder="Kullanıcı adınız" 
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                id="email" 
+                type="email" 
+                placeholder="ornek@sirket.com" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
               />
             </div>
