@@ -51,18 +51,33 @@ function Register() {
     mode: "onChange"
   })
 
-  const onSubmit = async (data: RegisterFormValues) => {
-    await new Promise(resolve => setTimeout(resolve, 1500))
+  const onSubmit = async (values: RegisterFormValues) => {
+    const requestBody = {
+      data: {
+        fullName: values.fullName,
+        email: values.email,
+        password: values.password
+      }
+    };
     
-    console.log("Gönderilen Veri:", data)
+   console.log("Kayıt İsteği (API Standart):", requestBody);
     
-    toast.success('Kayıt başarılı! Yönlendiriliyorsunuz...', {
-      style: { background: '#10B981', color: '#fff' },
-    })
-    
-    setTimeout(() => {
-      navigate({ to: '/login' })
-    }, 2000)
+    try {
+
+        await new Promise(resolve => setTimeout(resolve, 1500))
+
+        toast.success('Kayıt işleminiz alındı! Giriş sayfasına yönlendiriliyorsunuz...', {
+          style: { background: '#10B981', color: '#fff' },
+        })
+        
+        setTimeout(() => {
+          navigate({ to: '/login' })
+        }, 2000)
+
+    } catch (error) {
+        console.error("Kayıt hatası:", error);
+        toast.error('Kayıt sırasında bir hata oluştu.');
+    }
   }
 
   return (
