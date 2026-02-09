@@ -3,10 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-
-
 import { CheckCircle2, ArrowLeft, Mail, Loader2, AlertCircle } from "lucide-react";
-
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,14 +25,11 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-
 import { authService } from "@/services/authService";
-
 
 export const Route = createFileRoute("/forgot-password")({
   component: ForgotPasswordPage,
 });
-
 
 const formSchema = z.object({
   email: z.string().email({
@@ -48,7 +42,6 @@ function ForgotPasswordPage() {
   const [apiError, setApiError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string>("");
 
-  // 2. Form Hook
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -56,23 +49,24 @@ function ForgotPasswordPage() {
     },
   });
 
-  // 3. Submit İşlemi
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       setApiError(null);
 
-      // Servis çağrısı     
+      
       const response = await authService.forgotPassword({ email: values.email });
 
-      // Gelen başarı mesajını al
-      setSuccessMessage(response.data.message);
       
-      // Başarılı ekranına geç
+      setSuccessMessage(response.data.message);
       setIsSubmitted(true);
       
     } catch (error: any) {
-      console.error("Hata:", error);
-      setApiError(error.message || "Bir sorun oluştu.");
+      console.error("API Hatası:", error);
+      
+  
+      const backendMesaji = error.errors?.[0]?.detail;
+      
+      setApiError(backendMesaji || "Beklenmedik bir sorun oluştu.");
     }
   }
 
@@ -80,7 +74,6 @@ function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
       <Card className="w-full max-w-md shadow-lg">
         
-        {/* --- BAŞLIK KISMI --- */}
         <CardHeader className="space-y-1 text-center">
           <CardTitle className="text-2xl font-bold tracking-tight">
             {isSubmitted ? "E-posta Gönderildi" : "Şifremi Unuttum"}
@@ -92,10 +85,8 @@ function ForgotPasswordPage() {
           </CardDescription>
         </CardHeader>
 
-        {/* --- İÇERİK KISMI --- */}
         <CardContent>
           {isSubmitted ? (
-            // BAŞARILI DURUM (Success State)
             <div className="flex flex-col items-center gap-6 py-4 animate-in fade-in-50 duration-500">
               <div className="flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
                 <CheckCircle2 className="h-10 w-10 text-green-600" />
@@ -105,7 +96,6 @@ function ForgotPasswordPage() {
                 <p>
                   <span className="font-medium text-foreground">{form.getValues("email")}</span> adresine talimatları gönderdik.
                 </p>
-                {/* Servisten gelen mesajı gösteriyoruz */}
                 <p className="text-xs text-gray-400">
                   (Sistem Mesajı: {successMessage})
                 </p>
@@ -116,11 +106,9 @@ function ForgotPasswordPage() {
               </Button>
             </div>
           ) : (
-            // FORM DURUMU
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 
-                {/* Hata Mesajı Alanı */}
                 {apiError && (
                   <Alert variant="destructive">
                     <AlertCircle className="h-4 w-4" />
@@ -165,7 +153,6 @@ function ForgotPasswordPage() {
           )}
         </CardContent>
         
-        {/* --- ALT BİLGİ (Geri Dön Linki) --- */}
         {!isSubmitted && (
           <CardFooter className="flex justify-center border-t p-4">
             <Button asChild variant="link" className="text-sm text-muted-foreground px-0">

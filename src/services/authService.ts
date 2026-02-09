@@ -1,4 +1,13 @@
-//import axios from "axios"; 
+
+interface ErrorBody {
+  status: number;
+  type: string;
+  detail: string;
+}
+
+interface ErrorResponse {
+  errors: ErrorBody[];
+}
 
 interface DataRequest<T> {
   data: T;
@@ -7,13 +16,6 @@ interface DataRequest<T> {
 interface DataResponse<T> {
   data: T;
 }
-
-interface ErrorResponse {
-  error: string;
-  message: string;
-  details?: any;
-}
-
 
 export interface ForgotPasswordPayload {
   email: string;
@@ -25,25 +27,17 @@ type ForgotPasswordResponse = DataResponse<{ message: string }>;
 export const authService = {
   forgotPassword: async (payload: ForgotPasswordPayload): Promise<ForgotPasswordResponse> => {
     
-    // REQUEST (İSTEK) KISMI
-    const requestBody: DataRequest<ForgotPasswordPayload> = {
-      data: payload
-    };
-
-    console.log("API'ye Giden Standart Format:", JSON.stringify(requestBody, null, 2));
+    
+    const requestBody: DataRequest<ForgotPasswordPayload> = { data: payload };
+    console.log("API Request:", JSON.stringify(requestBody, null, 2));
 
     
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    // RESPONSE (CEVAP) KISMI
-    
-    const mockResponse: ForgotPasswordResponse = {
+    return {
       data: {
         message: "Sıfırlama bağlantısı e-posta adresinize gönderildi."
       }
     };
-
-    return mockResponse;
   },
 };
