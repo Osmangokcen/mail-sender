@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { useNavigate, createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { FiEye, FiEyeOff, FiUser, FiMail } from 'react-icons/fi'
-import toast from 'react-hot-toast'
 
-import { Button } from "../components/ui/button"
+import { Eye, EyeOff, User, Mail, Loader2, AlertCircle } from 'lucide-react'
+
+import { toast } from 'sonner'
+
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   Form,
@@ -17,11 +19,11 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export const Route = createFileRoute('/register')({
   component: Register,
 })
-
 
 const registerSchema = z.object({
   fullName: z.string().min(2, 'Ad Soyad en az 2 karakter olmalıdır'),
@@ -37,8 +39,8 @@ type RegisterFormValues = z.infer<typeof registerSchema>
 
 function Register() {
   const navigate = useNavigate()
-  
   const [showPassword, setShowPassword] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null);
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -52,6 +54,9 @@ function Register() {
   })
 
   const onSubmit = async (values: RegisterFormValues) => {
+    setApiError(null);
+
+   
     const requestBody = {
       data: {
         fullName: values.fullName,
@@ -60,23 +65,33 @@ function Register() {
       }
     };
     
-   console.log("Kayıt İsteği (API Standart):", requestBody);
+    console.log("Kayıt İsteği (API Standart):", requestBody);
     
     try {
-
+        // --- API SİMÜLASYONU ---
+        // 1.5 saniye bekle
         await new Promise(resolve => setTimeout(resolve, 1500))
 
-        toast.success('Kayıt işleminiz alındı! Giriş sayfasına yönlendiriliyorsunuz...', {
-          style: { background: '#10B981', color: '#fff' },
+        // --- BAŞARILI ---
+        toast.success('Kayıt Başarılı!', {
+          description: 'Hesabınız oluşturuldu. Giriş sayfasına yönlendiriliyorsunuz...',
         })
         
         setTimeout(() => {
           navigate({ to: '/login' })
-        }, 2000)
+        }, 1500)
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Kayıt hatası:", error);
-        toast.error('Kayıt sırasında bir hata oluştu.');
+        
+        // Hata mesajı yönetimi
+        const backendMesaji = error?.message || "Kayıt sırasında bir hata oluştu.";
+        setApiError(backendMesaji);
+
+        
+        toast.error('Kayıt Başarısız', {
+            description: backendMesaji
+        });
     }
   }
 
@@ -92,6 +107,15 @@ function Register() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               
+              {/* API Genel Hata Mesajı */}
+              {apiError && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>Hata</AlertTitle>
+                  <AlertDescription>{apiError}</AlertDescription>
+                </Alert>
+              )}
+
               {/* Ad Soyad Alanı */}
               <FormField
                 control={form.control}
@@ -104,12 +128,10 @@ function Register() {
                         <Input 
                           placeholder="Örn: Ahmet Yılmaz" 
                           className="pl-3 pr-10" 
-                          value={field.value}
-                          onChange={field.onChange}
-                          ref={field.ref}
+                          {...field}
                         />
                       </FormControl>
-                      <FiUser className="absolute right-3 top-3 text-gray-400 pointer-events-none" size={18} />
+                      <User className="absolute right-3 top-2.5 text-gray-400 pointer-events-none" size={18} />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -128,12 +150,10 @@ function Register() {
                         <Input 
                           placeholder="ornek@mail.com" 
                           className="pl-3 pr-10" 
-                          value={field.value}
-                          onChange={field.onChange}
-                          ref={field.ref}
+                          {...field}
                         />
                       </FormControl>
-                      <FiMail className="absolute right-3 top-3 text-gray-400 pointer-events-none" size={18} />
+                      <Mail className="absolute right-3 top-2.5 text-gray-400 pointer-events-none" size={18} />
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -153,18 +173,16 @@ function Register() {
                           type={showPassword ? "text" : "password"} 
                           placeholder="********" 
                           className="pl-3 pr-10" 
-                          value={field.value}
-                          onChange={field.onChange}
-                          ref={field.ref}
+                          {...field}
                         />
                       </FormControl>
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 cursor-pointer focus:outline-none"
+                        className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 cursor-pointer focus:outline-none"
                         tabIndex={-1}
                       >
-                        {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </div>
                     <FormMessage />
@@ -185,18 +203,16 @@ function Register() {
                           type={showPassword ? "text" : "password"} 
                           placeholder="********" 
                           className="pl-3 pr-10" 
-                          value={field.value}
-                          onChange={field.onChange}
-                          ref={field.ref}
+                          {...field}
                         />
                       </FormControl>
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 cursor-pointer focus:outline-none"
+                        className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 cursor-pointer focus:outline-none"
                         tabIndex={-1}
                       >
-                         {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </div>
                     <FormMessage />
@@ -209,7 +225,14 @@ function Register() {
                 className="w-full bg-gray-900 hover:bg-gray-800 text-white mt-2"
                 disabled={form.formState.isSubmitting}
               >
-                {form.formState.isSubmitting ? "İşleniyor..." : "Kayıt Ol"}
+                {form.formState.isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      İşleniyor...
+                    </>
+                  ) : (
+                    "Kayıt Ol"
+                  )}
               </Button>
 
             </form>
@@ -217,12 +240,12 @@ function Register() {
 
           <div className="mt-6 text-center text-sm text-gray-600">
             Zaten bir hesabın var mı?{' '}
-            <span 
-              onClick={() => navigate({ to: '/login' })} 
-              className="text-blue-600 hover:text-blue-800 font-semibold cursor-pointer hover:underline"
+            <Link 
+              to="/login"
+              className="text-blue-600 hover:text-blue-800 font-semibold hover:underline"
             >
               Giriş Yap
-            </span>
+            </Link>
           </div>
         </CardContent>
       </Card>
