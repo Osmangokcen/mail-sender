@@ -3,9 +3,9 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-
-import { Eye, EyeOff, User, Mail, Loader2, AlertCircle } from 'lucide-react'
-
+// İkonlar
+import { Eye, EyeOff, User, Mail, Loader2 } from 'lucide-react'
+// Sonner Toast
 import { toast } from 'sonner'
 
 import { Button } from "@/components/ui/button"
@@ -19,7 +19,6 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export const Route = createFileRoute('/register')({
   component: Register,
@@ -40,7 +39,8 @@ type RegisterFormValues = z.infer<typeof registerSchema>
 function Register() {
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
-  const [apiError, setApiError] = useState<string | null>(null);
+  
+  
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -54,9 +54,7 @@ function Register() {
   })
 
   const onSubmit = async (values: RegisterFormValues) => {
-    setApiError(null);
-
-   
+    
     const requestBody = {
       data: {
         fullName: values.fullName,
@@ -69,10 +67,8 @@ function Register() {
     
     try {
         // --- API SİMÜLASYONU ---
-        // 1.5 saniye bekle
         await new Promise(resolve => setTimeout(resolve, 1500))
 
-        // --- BAŞARILI ---
         toast.success('Kayıt Başarılı!', {
           description: 'Hesabınız oluşturuldu. Giriş sayfasına yönlendiriliyorsunuz...',
         })
@@ -84,10 +80,7 @@ function Register() {
     } catch (error: any) {
         console.error("Kayıt hatası:", error);
         
-        // Hata mesajı yönetimi
         const backendMesaji = error?.message || "Kayıt sırasında bir hata oluştu.";
-        setApiError(backendMesaji);
-
         
         toast.error('Kayıt Başarısız', {
             description: backendMesaji
@@ -107,14 +100,6 @@ function Register() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               
-              {/* API Genel Hata Mesajı */}
-              {apiError && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Hata</AlertTitle>
-                  <AlertDescription>{apiError}</AlertDescription>
-                </Alert>
-              )}
 
               {/* Ad Soyad Alanı */}
               <FormField

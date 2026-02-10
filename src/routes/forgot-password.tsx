@@ -55,7 +55,7 @@ function ForgotPasswordPage() {
       
       await authService.forgotPassword({ email: values.email });
       
-      toast.success("Talimatlar Gönderildi", {
+      toast.success("Şifre Sıfırlama", {
         description: `${values.email} adresine şifre sıfırlama bağlantısı iletildi.`,
       });
 
