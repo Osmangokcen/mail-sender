@@ -20,6 +20,10 @@ export interface ForgotPasswordPayload {
   email: string;
 }
 
+export interface ResetPasswordPayload {
+  token: string;   //url den alınan token
+  password: string;   //kullanıcının yeni şifresi
+}
 
 
 export const authService = {
@@ -30,7 +34,17 @@ export const authService = {
     console.log("API Request:", JSON.stringify(requestBody, null, 2));
 
     await new Promise((resolve) => setTimeout(resolve, 1000));
+  },
 
-  
+  resetPassword: async (payload: ResetPasswordPayload): Promise<void> => {
+    
+    const requestBody: DataRequest<ResetPasswordPayload> = { data: payload };//payload'a gönderdiğim veriyi "data"anahtarının altına koyar
+
+    console.log("API Request (Reset Password):", JSON.stringify(requestBody, null, 2));
+    //f12 bas ve kontrol et gönderdi mi diye
+
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
   },
 };
+
