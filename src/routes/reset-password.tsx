@@ -150,14 +150,12 @@ function ResetPassword() {
                     <div className="relative">
                       <FormControl>
                         <Input
-                          // Burası da aynı 'showPassword' state'ine bağlı
                           type={showPassword ? "text" : "password"}
                           placeholder="********"
                           className="pl-3 pr-10"
                           {...field}
                         />
-                      </FormControl>
-                      {/* İstersen buraya da aynı butonu koyabilirsin, ikisi de aynı işi yapar */}
+                      </FormControl> 
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}

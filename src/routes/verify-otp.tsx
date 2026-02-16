@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 const verifySearchSchema = z.object({
-  token: z.string().min(1, "Token eksik"),
+  token: z.string().optional(),
 })
 
 export const Route = createFileRoute('/verify-otp')({
@@ -13,9 +13,14 @@ export const Route = createFileRoute('/verify-otp')({
 
   beforeLoad: async ({ search }) => {
 
-    //backende sorulacak
     
-    const isTokenValid = true //güncellenecek
+    if (!search.token) {
+      //url de token yoksa
+      throw redirect({ to: '/login' })
+    }
+
+    
+    const isTokenValid = true // güncellenecek
 
     if (!isTokenValid) {
       toast.error("Geçersiz bağlantı! Giriş sayfasına yönlendiriliyorsunuz.")
@@ -36,16 +41,21 @@ function VerifyOtpComponent() {
     e.preventDefault()
     if (otp.length < 6) return
 
+    if (!token) {
+      toast.error("Güvenlik hatası: Token bulunamadı!")
+      return
+    }
+
     setIsLoading(true)
 
     try {
-      //backend buraya gelecek
+      // backend buraya gelecek
 
       toast.success("Kod doğrulandı! Şimdi yeni şifrenizi belirleyin.")
       
       navigate({
         to: '/reset-password',
-        search: { token },
+        search: { token }, 
       })
     } catch (error) {
       toast.error("Hatalı OTP!")
