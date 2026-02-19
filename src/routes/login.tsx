@@ -11,6 +11,8 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { useState } from 'react'
+import { authService } from "@/services/authService";
+import { toast } from "sonner";
 
 export const Route = createFileRoute('/login')({
   component: LoginPage,
@@ -28,40 +30,41 @@ function LoginPage() {
 
     setIsLoading(true)
 
-    const requestBody = {
-      data: {
-        email: email,
-        password: password
-      }
-    };
-    console.log("Login isteği (API Standart):", requestBody);
-
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const response = await authService.login({ email, password });
 
-      const dummyResponse = {
-        data: {
-          token: 'demo-token-123',
-          username: 'Osman Gökçen'
-        }
-      };
-
-
-      if (dummyResponse.data && dummyResponse.data.token) {
-
-        console.log("Giriş Başarılı:", dummyResponse.data.username);
-
-        localStorage.setItem('token', dummyResponse.data.token);
-      
-        localStorage.setItem('username', dummyResponse.data.username);
-
-        await navigate({ to: '/dashboard' });
+      // Token ve kullanıcı bilgilerini kaydet
+      localStorage.setItem('token', response.token);
+      if (response.user && response.user.name) {
+        localStorage.setItem('username', response.user.name);
       } else {
-        throw new Error("Giriş başarısız veya eksik veri");
+        localStorage.setItem('username', email);
       }
 
-    } catch (error) {
-      console.error("Hata oluştu:", error);
+      toast.success("Giriş Başarılı");
+      await navigate({ to: '/dashboard' });
+
+    } catch (error: any) {
+      console.error("Giriş Hatası:", error);
+
+      let errorMessage = "Giriş başarısız.";
+
+      if (error.response) {
+        const data = error.response.data;
+        if (data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
+          errorMessage = data.errors[0].detail;
+        } else if (data?.message) {
+          errorMessage = data.message;
+        } else if (typeof data === "string") {
+          errorMessage = data;
+        }
+      } else if (error.request) {
+        errorMessage = "Sunucuya erişilemiyor. (Network Error)";
+      } else {
+        errorMessage = error.message;
+      }
+
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false)
     }

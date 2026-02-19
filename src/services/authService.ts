@@ -1,50 +1,86 @@
-interface ErrorBody {
-  status: number;
-  type: string;
-  detail: string;
-}
+import axios from "axios";
 
-interface ErrorResponse {
-  errors: ErrorBody[];
-}
+const BASE_URL = "https://shaunna-gainful-kimberely.ngrok-free.dev/api/v1";
 
-interface DataRequest<T> {
-  data: T;
-}
 
-interface DataResponse<T> {
-  data: T;
-}
+const apiClient = axios.create({
+  baseURL: BASE_URL,
+  headers: {
+    "Content-Type": "application/json",
+    "ngrok-skip-browser-warning": "true",
+  },
+});
 
 export interface ForgotPasswordPayload {
   email: string;
 }
 
 export interface ResetPasswordPayload {
-  token: string;   //url den alınan token
-  password: string;   //kullanıcının yeni şifresi
+  token: string;
+  password: string;
+}
+
+export interface RegisterPayload {
+  fullName: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
 }
 
 
+export interface LoginResponse {
+  token: string;
+  user: {
+    name: string;
+    role: string;
+  };
+}
+
 export const authService = {
+  // Kayıt Ol
+  register: async (payload: RegisterPayload): Promise<void> => {
+
+    // Frontend'den gelen "fullName" bilgisini boşluğa göre ayırıyoruz.
+    const nameParts = payload.fullName.trim().split(" ");
+    const firstName = nameParts[0];
+    const lastName = nameParts.slice(1).join(" ") || ".";
+
+    const backendPayload = {
+      firstName: firstName,
+      lastName: lastName,
+      email: payload.email,
+      password: payload.password
+    };
+
+    await apiClient.post("/auth/register", { data: backendPayload });
+  },
+
+  // Giriş Yap
+  login: async (payload: LoginPayload): Promise<LoginResponse> => {
+
+    const response = await apiClient.post<any>("/auth/login", { data: payload });
+    return response.data.data;
+  },
+
   forgotPassword: async (payload: ForgotPasswordPayload): Promise<void> => {
-    
-    const requestBody: DataRequest<ForgotPasswordPayload> = { data: payload };
 
-    console.log("API Request:", JSON.stringify(requestBody, null, 2));
-
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await apiClient.post("/auth/forgot-password", { data: payload });
   },
 
   resetPassword: async (payload: ResetPasswordPayload): Promise<void> => {
-    
-    const requestBody: DataRequest<ResetPasswordPayload> = { data: payload };//payload'a gönderdiğim veriyi "data"anahtarının altına koyar
 
-    console.log("API Request (Reset Password):", JSON.stringify(requestBody, null, 2));
-    //f12 bas ve kontrol et gönderdi mi diye
-
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
+    await apiClient.post("/auth/reset-password", { data: payload });
   },
-};
 
+  // Email Doğrulama
+  verifyEmail: async (code: string): Promise<string> => {
+    const response = await apiClient.get<any>("/auth/verify", {
+      params: { code }
+    });
+    return response.data?.message || response.data;
+  }
+};

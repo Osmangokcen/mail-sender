@@ -1,9 +1,8 @@
-import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { ArrowLeft, Mail, Loader2, AlertCircle } from "lucide-react";
+import { ArrowLeft, Mail, Loader2 } from "lucide-react";
 // Sonner Toast
 import { toast } from "sonner";
 
@@ -25,9 +24,6 @@ import {
   CardTitle,
   CardFooter,
 } from "@/components/ui/card";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-
-import { authService } from "@/services/authService";
 
 export const Route = createFileRoute("/forgot-password")({
   component: ForgotPasswordPage,
@@ -40,8 +36,6 @@ const formSchema = z.object({
 });
 
 function ForgotPasswordPage() {
-  const [apiError, setApiError] = useState<string | null>(null);
-
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -50,30 +44,22 @@ function ForgotPasswordPage() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    try {
-      setApiError(null);
-      
-      await authService.forgotPassword({ email: values.email });
-      
-      toast.success("Şifre Sıfırlama", {
-        description: `${values.email} adresine şifre sıfırlama bağlantısı iletildi.`,
-      });
+    // Simüle edilmiş API isteği
+    await new Promise((resolve) => setTimeout(resolve, 2000));
 
-      form.reset();
+    console.log(values);
 
-    } catch (error: any) {
-      console.error("API Hatası:", error);
-      
-      const backendMesaji = error.errors?.[0]?.detail;
-      
-      setApiError(backendMesaji || "Beklenmedik bir sorun oluştu.");
-    }
+    toast.success("Şifre Sıfırlama", {
+      description: `${values.email} adresine şifre sıfırlama bağlantısı iletildi.`,
+    });
+
+    form.reset();
   }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
       <Card className="w-full max-w-md shadow-lg">
-        
+
         <CardHeader className="space-y-1 text-center">
           <CardTitle className="text-2xl font-bold tracking-tight">
             Şifremi Unuttum
@@ -86,14 +72,8 @@ function ForgotPasswordPage() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              
-              {apiError && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Hata</AlertTitle>
-                  <AlertDescription>{apiError}</AlertDescription>
-                </Alert>
-              )}
+
+
 
               <FormField
                 control={form.control}
@@ -112,9 +92,9 @@ function ForgotPasswordPage() {
                 )}
               />
 
-              <Button 
-                type="submit" 
-                className="w-full" 
+              <Button
+                type="submit"
+                className="w-full"
                 disabled={form.formState.isSubmitting}
               >
                 {form.formState.isSubmitting ? (
@@ -129,7 +109,7 @@ function ForgotPasswordPage() {
             </form>
           </Form>
         </CardContent>
-        
+
         <CardFooter className="flex justify-center border-t p-4">
           <Button asChild variant="link" className="text-sm text-muted-foreground px-0">
             <Link to="/login" className="flex items-center gap-2">

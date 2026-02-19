@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, User, Mail, Loader2 } from 'lucide-react'
 // Sonner Toast
 import { toast } from 'sonner'
+import { authService } from "@/services/authService";
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -27,7 +28,10 @@ export const Route = createFileRoute('/register')({
 const registerSchema = z.object({
   fullName: z.string().min(2, 'Ad Soyad en az 2 karakter olmalıdır'),
   email: z.string().email('Geçerli bir e-posta adresi giriniz'),
-  password: z.string().min(8, 'Şifre en az 8 karakter olmalıdır'),
+  password: z.string()
+    .min(8, 'Şifre en az 8 karakter olmalıdır')
+    .max(20, 'Şifre en fazla 20 karakter olabilir')
+    .regex(/[A-Z]/, 'Şifre en az 1 büyük harf içermelidir'),
   confirmPassword: z.string()
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Şifreler eşleşmiyor",
@@ -39,8 +43,8 @@ type RegisterFormValues = z.infer<typeof registerSchema>
 function Register() {
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
-  
-  
+
+
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
@@ -54,7 +58,7 @@ function Register() {
   })
 
   const onSubmit = async (values: RegisterFormValues) => {
-    
+
     const requestBody = {
       data: {
         fullName: values.fullName,
@@ -62,29 +66,48 @@ function Register() {
         password: values.password
       }
     };
-    
-    console.log("Kayıt İsteği (API Standart):", requestBody);
-    
-    try {
-        // --- API SİMÜLASYONU ---
-        await new Promise(resolve => setTimeout(resolve, 1500))
 
-        toast.success('Kayıt Başarılı!', {
-          description: 'Hesabınız oluşturuldu. Giriş sayfasına yönlendiriliyorsunuz...',
-        })
-        
-        setTimeout(() => {
-          navigate({ to: '/login' })
-        }, 1500)
+    console.log("Kayıt İsteği (API Standart):", requestBody);
+
+    try {
+      
+      await authService.register({
+        fullName: values.fullName,
+        email: values.email,
+        password: values.password
+      });
+
+      toast.success('Kayıt Başarılı!', {
+        description: 'Hesabınız oluşturuldu. Giriş sayfasına yönlendiriliyorsunuz...',
+      })
+
+      setTimeout(() => {
+        navigate({ to: '/login' })
+      }, 1500)
 
     } catch (error: any) {
-        console.error("Kayıt hatası:", error);
-        
-        const backendMesaji = error?.message || "Kayıt sırasında bir hata oluştu.";
-        
-        toast.error('Kayıt Başarısız', {
-            description: backendMesaji
-        });
+      console.error("Kayıt hatası:", error);
+
+      let errorMessage = "Kayıt sırasında bir hata oluştu.";
+
+      if (error.response) {
+        const data = error.response.data;
+        if (data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
+          errorMessage = data.errors[0].detail;
+        } else if (data?.message) {
+          errorMessage = data.message;
+        } else if (typeof data === "string") {
+          errorMessage = data;
+        }
+      } else if (error.request) {
+        errorMessage = "Sunucuya erişilemiyor. (Network Error)";
+      } else {
+        errorMessage = error.message;
+      }
+
+      toast.error('Kayıt Başarısız', {
+        description: errorMessage
+      });
     }
   }
 
@@ -99,7 +122,7 @@ function Register() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              
+
 
               {/* Ad Soyad Alanı */}
               <FormField
@@ -110,9 +133,9 @@ function Register() {
                     <FormLabel>Ad Soyad</FormLabel>
                     <div className="relative">
                       <FormControl>
-                        <Input 
-                          placeholder="Örn: Ahmet Yılmaz" 
-                          className="pl-3 pr-10" 
+                        <Input
+                          placeholder="Örn: Ahmet Yılmaz"
+                          className="pl-3 pr-10"
                           {...field}
                         />
                       </FormControl>
@@ -132,9 +155,9 @@ function Register() {
                     <FormLabel>E-posta</FormLabel>
                     <div className="relative">
                       <FormControl>
-                        <Input 
-                          placeholder="ornek@mail.com" 
-                          className="pl-3 pr-10" 
+                        <Input
+                          placeholder="ornek@mail.com"
+                          className="pl-3 pr-10"
                           {...field}
                         />
                       </FormControl>
@@ -154,10 +177,10 @@ function Register() {
                     <FormLabel>Şifre</FormLabel>
                     <div className="relative">
                       <FormControl>
-                        <Input 
-                          type={showPassword ? "text" : "password"} 
-                          placeholder="********" 
-                          className="pl-3 pr-10" 
+                        <Input
+                          type={showPassword ? "text" : "password"}
+                          placeholder="********"
+                          className="pl-3 pr-10"
                           {...field}
                         />
                       </FormControl>
@@ -184,10 +207,10 @@ function Register() {
                     <FormLabel>Şifre Tekrar</FormLabel>
                     <div className="relative">
                       <FormControl>
-                        <Input 
-                          type={showPassword ? "text" : "password"} 
-                          placeholder="********" 
-                          className="pl-3 pr-10" 
+                        <Input
+                          type={showPassword ? "text" : "password"}
+                          placeholder="********"
+                          className="pl-3 pr-10"
                           {...field}
                         />
                       </FormControl>
@@ -197,7 +220,7 @@ function Register() {
                         className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 cursor-pointer focus:outline-none"
                         tabIndex={-1}
                       >
-                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
                     </div>
                     <FormMessage />
@@ -205,19 +228,19 @@ function Register() {
                 )}
               />
 
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 className="w-full bg-gray-900 hover:bg-gray-800 text-white mt-2"
                 disabled={form.formState.isSubmitting}
               >
                 {form.formState.isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      İşleniyor...
-                    </>
-                  ) : (
-                    "Kayıt Ol"
-                  )}
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    İşleniyor...
+                  </>
+                ) : (
+                  "Kayıt Ol"
+                )}
               </Button>
 
             </form>
@@ -225,7 +248,7 @@ function Register() {
 
           <div className="mt-6 text-center text-sm text-gray-600">
             Zaten bir hesabın var mı?{' '}
-            <Link 
+            <Link
               to="/login"
               className="text-blue-600 hover:text-blue-800 font-semibold hover:underline"
             >
