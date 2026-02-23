@@ -2,30 +2,26 @@ import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { authService } from "@/services/authService";
 
 const verifySearchSchema = z.object({
   token: z.string().optional(),
 })
 
 export const Route = createFileRoute('/verify-otp')({
-  
+
   validateSearch: (search) => verifySearchSchema.parse(search),
 
   beforeLoad: async ({ search }) => {
 
-    
+
     if (!search.token) {
       //url de token yoksa
       throw redirect({ to: '/login' })
     }
 
-    
-    const isTokenValid = true // güncellenecek
 
-    if (!isTokenValid) {
-      toast.error("Geçersiz bağlantı! Giriş sayfasına yönlendiriliyorsunuz.")
-      throw redirect({ to: '/login' })
-    }
+
   },
 
   component: VerifyOtpComponent,
@@ -33,7 +29,7 @@ export const Route = createFileRoute('/verify-otp')({
 
 function VerifyOtpComponent() {
   const navigate = useNavigate()
-  const { token } = Route.useSearch() 
+  const { token } = Route.useSearch()
   const [otp, setOtp] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -49,16 +45,33 @@ function VerifyOtpComponent() {
     setIsLoading(true)
 
     try {
-      // backend buraya gelecek
+
+      const result = await authService.verifyOtp(token, otp);
+
+      console.log("OTP Doğrulama Ham Cevabı:", result);
+
+      const responseData = (typeof result === "object" && result !== null) ? (result as any).data : result;
+
+      if (
+        result === "error" ||
+        result === "invalid_otp" ||
+        result === "invalid_token" ||
+        responseData === "error" ||
+        responseData === "invalid_otp" ||
+        responseData === "invalid_token"
+      ) {
+        throw new Error("Geçersiz veya süresi dolmuş kod/token.");
+      }
 
       toast.success("Kod doğrulandı! Şimdi yeni şifrenizi belirleyin.")
-      
+
       navigate({
         to: '/reset-password',
-        search: { token }, 
+        search: { token },
       })
-    } catch (error) {
-      toast.error("Hatalı OTP!")
+    } catch (error: any) {
+      console.error("OTP Hatası:", error);
+      toast.error(error.response?.data?.message || "Hatalı OTP kodu girdiniz.");
     } finally {
       setIsLoading(false)
     }

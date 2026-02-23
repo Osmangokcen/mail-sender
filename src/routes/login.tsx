@@ -13,6 +13,7 @@ import {
 import { useState } from 'react'
 import { authService } from "@/services/authService";
 import { toast } from "sonner";
+import Cookies from 'js-cookie';
 
 export const Route = createFileRoute('/login')({
   component: LoginPage,
@@ -33,8 +34,13 @@ function LoginPage() {
     try {
       const response = await authService.login({ email, password });
 
-      // Token ve kullanıcı bilgilerini kaydet
-      localStorage.setItem('token', response.token);
+      //token bilgisi cookie'ye kaydediliyor
+      Cookies.set('token', response.token, {
+        expires: 7,
+        secure: true,
+        sameSite: 'strict'
+      });
+
       if (response.user && response.user.name) {
         localStorage.setItem('username', response.user.name);
       } else {

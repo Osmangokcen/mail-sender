@@ -1,16 +1,4 @@
-import axios from "axios";
-
-const BASE_URL = "https://shaunna-gainful-kimberely.ngrok-free.dev/api/v1";
-
-
-const apiClient = axios.create({
-  baseURL: BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-    "ngrok-skip-browser-warning": "true",
-  },
-});
-
+import { api as apiClient } from "./axiosClient";
 export interface ForgotPasswordPayload {
   email: string;
 }
@@ -44,7 +32,6 @@ export const authService = {
   // Kayıt Ol
   register: async (payload: RegisterPayload): Promise<void> => {
 
-    // Frontend'den gelen "fullName" bilgisini boşluğa göre ayırıyoruz.
     const nameParts = payload.fullName.trim().split(" ");
     const firstName = nameParts[0];
     const lastName = nameParts.slice(1).join(" ") || ".";
@@ -72,14 +59,26 @@ export const authService = {
   },
 
   resetPassword: async (payload: ResetPasswordPayload): Promise<void> => {
+    const backendPayload = {
+      token: payload.token,
+      newPassword: payload.password
+    };
 
-    await apiClient.post("/auth/reset-password", { data: payload });
+    await apiClient.post("/auth/reset-password", { data: backendPayload });
   },
 
-  // Email Doğrulama
+  // Email Doğrulama (Kayıt için)
   verifyEmail: async (code: string): Promise<string> => {
     const response = await apiClient.get<any>("/auth/verify", {
       params: { code }
+    });
+    return response.data?.message || response.data;
+  },
+
+  // Şifre Sıfırlama için OTP Doğrulama
+  verifyOtp: async (token: string, code: string): Promise<string> => {
+    const response = await apiClient.post<any>("/auth/verify-otp", {
+      data: { token, otp: code }
     });
     return response.data?.message || response.data;
   }

@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { authService } from "@/services/authService";
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -74,8 +75,11 @@ function ResetPassword() {
     console.log("Şifre Sıfırlama İsteği:", requestBody);
 
     try {
-      // --- API SİMÜLASYONU ---
-      await new Promise(resolve => setTimeout(resolve, 1500))
+      // --- Backend İsteği ---
+      await authService.resetPassword({
+        token: token,
+        password: values.password
+      });
 
       toast.success('Şifre Güncellendi!', {
         description: 'Yeni şifrenizle giriş yapabilirsiniz.',
@@ -88,8 +92,22 @@ function ResetPassword() {
 
     } catch (error: any) {
       console.error("Sıfırlama hatası:", error);
+
+      let errorMessage = "Şifre sıfırlanırken bir hata oluştu. Linkin süresi dolmuş olabilir.";
+
+      if (error.response) {
+        const data = error.response.data;
+        if (data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
+          errorMessage = data.errors[0].detail;
+        } else if (data?.message) {
+          errorMessage = data.message;
+        } else if (typeof data === "string") {
+          errorMessage = data;
+        }
+      }
+
       toast.error('İşlem Başarısız', {
-        description: "Şifre sıfırlanırken bir hata oluştu. Linkin süresi dolmuş olabilir."
+        description: errorMessage
       });
     }
   }
@@ -155,7 +173,7 @@ function ResetPassword() {
                           className="pl-3 pr-10"
                           {...field}
                         />
-                      </FormControl> 
+                      </FormControl>
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}

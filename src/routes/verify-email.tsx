@@ -40,7 +40,7 @@ function VerifyEmailPage() {
       try {
         const result = await authService.verifyEmail(code)
 
-        // Backend "already_verified" dönerse hata olarak işaretle
+
         if (result === 'already_verified' || (typeof result === 'object' && (result as any)?.data === 'already_verified')) {
           setStatus('error')
           setMessage('Bu bağlantı daha önce kullanılmış veya süresi dolmuş.')
@@ -52,7 +52,6 @@ function VerifyEmailPage() {
         setStatus('error')
         console.error("Doğrulama hatası:", error)
 
-        // Hata mesajını ayrıştırma
         if (error.response?.data?.message) {
           setMessage(error.response.data.message)
         } else if (typeof error.response?.data === 'string') {

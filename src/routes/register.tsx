@@ -70,7 +70,7 @@ function Register() {
     console.log("Kayıt İsteği (API Standart):", requestBody);
 
     try {
-      
+
       await authService.register({
         fullName: values.fullName,
         email: values.email,
