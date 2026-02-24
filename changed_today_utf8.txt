@@ -1,0 +1,10 @@
+﻿C:\Users\osman\proj-mailsender-frontend\src\routeTree.gen.ts
+C:\Users\osman\proj-mailsender-frontend\src\components\layout\dashboard-layout.tsx
+C:\Users\osman\proj-mailsender-frontend\src\routes\dashboard.tsx
+C:\Users\osman\proj-mailsender-frontend\src\routes\email-history.tsx
+C:\Users\osman\proj-mailsender-frontend\src\routes\events.tsx
+C:\Users\osman\proj-mailsender-frontend\src\routes\forgot-password.tsx
+C:\Users\osman\proj-mailsender-frontend\src\routes\login.tsx
+C:\Users\osman\proj-mailsender-frontend\src\routes\register.tsx
+C:\Users\osman\proj-mailsender-frontend\src\services\authService.ts
+C:\Users\osman\proj-mailsender-frontend\src\services\mailService.ts

@@ -3,8 +3,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ArrowLeft, Mail, Loader2 } from "lucide-react";
-// Sonner Toast
 import { toast } from "sonner";
+import { authService } from "@/services/authService";
+import { getErrorMessage } from "@/utils/errorHandler";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,16 +45,23 @@ function ForgotPasswordPage() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    // Simüle edilmiş API isteği
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    try {
+      // Backend'e e-posta sıfırlama isteği (Query param olarak gidiyor)
+      await authService.forgotPassword({ email: values.email });
 
-    console.log(values);
+      toast.success("Şifre Sıfırlama İstendi", {
+        description: `${values.email} adresine şifre sıfırlama bağlantısı iletildi. (Mail kutunuzu kontrol edin)`,
+      });
 
-    toast.success("Şifre Sıfırlama", {
-      description: `${values.email} adresine şifre sıfırlama bağlantısı iletildi.`,
-    });
+      form.reset();
+    } catch (error: any) {
+      console.error("Şifre sıfırlama hatası:", error);
+      const errorMessage = getErrorMessage(error, "Bağlantı gönderilemedi.");
 
-    form.reset();
+      toast.error("İşlem Başarısız", {
+        description: errorMessage
+      });
+    }
   }
 
   return (

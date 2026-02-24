@@ -5,9 +5,9 @@ import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 // İkonlar
 import { Eye, EyeOff, User, Mail, Loader2 } from 'lucide-react'
-// Sonner Toast
 import { toast } from 'sonner'
 import { authService } from "@/services/authService";
+import { getErrorMessage } from "@/utils/errorHandler";
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -87,23 +87,7 @@ function Register() {
 
     } catch (error: any) {
       console.error("Kayıt hatası:", error);
-
-      let errorMessage = "Kayıt sırasında bir hata oluştu.";
-
-      if (error.response) {
-        const data = error.response.data;
-        if (data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
-          errorMessage = data.errors[0].detail;
-        } else if (data?.message) {
-          errorMessage = data.message;
-        } else if (typeof data === "string") {
-          errorMessage = data;
-        }
-      } else if (error.request) {
-        errorMessage = "Sunucuya erişilemiyor. (Network Error)";
-      } else {
-        errorMessage = error.message;
-      }
+      const errorMessage = getErrorMessage(error, "Kayıt sırasında bir hata oluştu.");
 
       toast.error('Kayıt Başarısız', {
         description: errorMessage

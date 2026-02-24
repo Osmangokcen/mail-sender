@@ -32,7 +32,7 @@ export const authService = {
   // Kayıt Ol
   register: async (payload: RegisterPayload): Promise<void> => {
 
-    const nameParts = payload.fullName.trim().split(" ");
+    const nameParts = payload.fullName.trim().split(/\s+/);
     const firstName = nameParts[0];
     const lastName = nameParts.slice(1).join(" ") || ".";
 
@@ -49,13 +49,15 @@ export const authService = {
   // Giriş Yap
   login: async (payload: LoginPayload): Promise<LoginResponse> => {
 
-    const response = await apiClient.post<any>("/auth/login", { data: payload });
+    const response = await apiClient.post<{ data: LoginResponse }>("/auth/login", { data: payload });
     return response.data.data;
   },
 
   forgotPassword: async (payload: ForgotPasswordPayload): Promise<void> => {
-
-    await apiClient.post("/auth/forgot-password", { data: payload });
+    // Swagger'a göre parametre 'query' olarak gönderilmelidir. (POST /api/v1/auth/forgot-password?email=...)
+    await apiClient.post("/auth/forgot-password", null, {
+      params: { email: payload.email }
+    });
   },
 
   resetPassword: async (payload: ResetPasswordPayload): Promise<void> => {

@@ -11,9 +11,11 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { authService } from "@/services/authService";
 import { toast } from "sonner";
 import Cookies from 'js-cookie';
+import { getErrorMessage } from "@/utils/errorHandler";
 
 export const Route = createFileRoute('/login')({
   component: LoginPage,
@@ -24,10 +26,16 @@ function LoginPage() {
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!email.trim() || !password.trim()) {
+      toast.error("E-posta ve şifre alanları boş bırakılamaz.");
+      return;
+    }
 
     setIsLoading(true)
 
@@ -52,24 +60,7 @@ function LoginPage() {
 
     } catch (error: any) {
       console.error("Giriş Hatası:", error);
-
-      let errorMessage = "Giriş başarısız.";
-
-      if (error.response) {
-        const data = error.response.data;
-        if (data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
-          errorMessage = data.errors[0].detail;
-        } else if (data?.message) {
-          errorMessage = data.message;
-        } else if (typeof data === "string") {
-          errorMessage = data;
-        }
-      } else if (error.request) {
-        errorMessage = "Sunucuya erişilemiyor. (Network Error)";
-      } else {
-        errorMessage = error.message;
-      }
-
+      const errorMessage = getErrorMessage(error, "Kullanıcı adı veya şifre hatalı.", true);
       toast.error(errorMessage);
     } finally {
       setIsLoading(false)
@@ -94,23 +85,32 @@ function LoginPage() {
               <Label htmlFor="email">E-posta</Label>
               <Input
                 id="email"
-                type="email"
+                type="text"
                 placeholder="ornek@sirket.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                required
               />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="password">Şifre</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="******"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="******"
+                  className="pr-10"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 focus:outline-none"
+                  tabIndex={-1}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
               <div className="flex justify-end">
                 <Link
                   to="/forgot-password"
