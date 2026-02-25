@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import Cookies from 'js-cookie';
 import { getErrorMessage } from "@/utils/errorHandler";
 
-export const Route = createFileRoute('/login')({
+export const Route = createFileRoute('/_auth/login')({
   component: LoginPage,
 })
 
@@ -58,7 +58,7 @@ function LoginPage() {
       toast.success("Giriş Başarılı");
       await navigate({ to: '/dashboard' });
 
-    } catch (error: any) {
+    } catch (error) {
       console.error("Giriş Hatası:", error);
       const errorMessage = getErrorMessage(error, "Kullanıcı adı veya şifre hatalı.", true);
       toast.error(errorMessage);

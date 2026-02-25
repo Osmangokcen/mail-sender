@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { createFileRoute, /*redirect,*/ useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eye, EyeOff, Loader2 } from 'lucide-react'
+// İkonlar
+import { Eye, EyeOff, User, Mail, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { authService } from "@/services/authService";
+import { getErrorMessage } from "@/utils/errorHandler";
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,96 +19,77 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
-// 1. URL ve Token Validasyonu
-const resetPasswordSearchSchema = z.object({
-  token: z.string().min(1, "Geçersiz token"),
+export const Route = createFileRoute('/_auth/register')({
+  component: Register,
 })
 
-export const Route = createFileRoute('/reset-password')({
-  validateSearch: (search) => resetPasswordSearchSchema.parse(search),
-
-  //backend kontrolü buraya gelecek.
-  beforeLoad: async ({ search: _search }) => {
-    //...
-    //if (!isValid) throw redirect({ to: '/login' })
-  },
-
-  component: ResetPassword,
-})
-
-// 2. Form Şeması (Şifre Eşleşme Kontrolü)
-const resetPasswordFormSchema = z.object({
-  password: z.string().min(8, 'Şifre en az 8 karakter olmalıdır'),
+const registerSchema = z.object({
+  fullName: z.string().min(2, 'Ad Soyad en az 2 karakter olmalıdır'),
+  email: z.string().email('Geçerli bir e-posta adresi giriniz'),
+  password: z.string()
+    .min(8, 'Şifre en az 8 karakter olmalıdır')
+    .max(20, 'Şifre en fazla 20 karakter olabilir')
+    .regex(/[A-Z]/, 'Şifre en az 1 büyük harf içermelidir'),
   confirmPassword: z.string()
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Şifreler eşleşmiyor",
   path: ["confirmPassword"],
 });
 
-type ResetFormValues = z.infer<typeof resetPasswordFormSchema>
+type RegisterFormValues = z.infer<typeof registerSchema>
 
-function ResetPassword() {
+function Register() {
   const navigate = useNavigate()
-  const { token } = Route.useSearch() // URL'deki token'ı aldık
-
   const [showPassword, setShowPassword] = useState(false)
 
-  const form = useForm<ResetFormValues>({
-    resolver: zodResolver(resetPasswordFormSchema),
+
+
+  const form = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
     defaultValues: {
+      fullName: "",
+      email: "",
       password: "",
       confirmPassword: "",
     },
     mode: "onChange"
   })
 
-  const onSubmit = async (values: ResetFormValues) => {
+  const onSubmit = async (values: RegisterFormValues) => {
 
-    // Backend'e gidecek veri
     const requestBody = {
       data: {
-        token: token,
-        newPassword: values.password
+        fullName: values.fullName,
+        email: values.email,
+        password: values.password
       }
     };
 
-    console.log("Şifre Sıfırlama İsteği:", requestBody);
+    console.log("Kayıt İsteği (API Standart):", requestBody);
 
     try {
-      // --- Backend İsteği ---
-      await authService.resetPassword({
-        token: token,
+
+      await authService.register({
+        fullName: values.fullName,
+        email: values.email,
         password: values.password
       });
 
-      toast.success('Şifre Güncellendi!', {
-        description: 'Yeni şifrenizle giriş yapabilirsiniz.',
+      toast.success('Kayıt Başarılı!', {
+        description: 'Hesabınız oluşturuldu. Giriş sayfasına yönlendiriliyorsunuz...',
       })
 
-      // Başarılı olursa Login sayfasına at
       setTimeout(() => {
         navigate({ to: '/login' })
       }, 1500)
 
-    } catch (error: any) {
-      console.error("Sıfırlama hatası:", error);
+    } catch (error) {
+      console.error("Kayıt hatası:", error);
+      const errorMessage = getErrorMessage(error, "Kayıt sırasında bir hata oluştu.");
 
-      let errorMessage = "Şifre sıfırlanırken bir hata oluştu. Linkin süresi dolmuş olabilir.";
-
-      if (error.response) {
-        const data = error.response.data;
-        if (data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
-          errorMessage = data.errors[0].detail;
-        } else if (data?.message) {
-          errorMessage = data.message;
-        } else if (typeof data === "string") {
-          errorMessage = data;
-        }
-      }
-
-      toast.error('İşlem Başarısız', {
+      toast.error('Kayıt Başarısız', {
         description: errorMessage
       });
     }
@@ -115,26 +98,67 @@ function ResetPassword() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 font-sans">
       <Card className="w-full max-w-md shadow-lg border-gray-100 bg-white">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold text-gray-800">
-            Yeni Şifre Belirle
+        <CardHeader>
+          <CardTitle className="text-2xl font-bold text-center text-gray-800">
+            Hesap Oluştur
           </CardTitle>
-          <CardDescription>
-            Hesabınız için güçlü bir şifre oluşturun.
-          </CardDescription>
         </CardHeader>
-
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
 
-              {/* 1. ŞİFRE ALANI */}
+
+              {/* Ad Soyad Alanı */}
+              <FormField
+                control={form.control}
+                name="fullName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Ad Soyad</FormLabel>
+                    <div className="relative">
+                      <FormControl>
+                        <Input
+                          placeholder="Örn: Ahmet Yılmaz"
+                          className="pl-3 pr-10"
+                          {...field}
+                        />
+                      </FormControl>
+                      <User className="absolute right-3 top-2.5 text-gray-400 pointer-events-none" size={18} />
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* E-posta Alanı */}
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>E-posta</FormLabel>
+                    <div className="relative">
+                      <FormControl>
+                        <Input
+                          placeholder="ornek@mail.com"
+                          className="pl-3 pr-10"
+                          {...field}
+                        />
+                      </FormControl>
+                      <Mail className="absolute right-3 top-2.5 text-gray-400 pointer-events-none" size={18} />
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Şifre Alanı */}
               <FormField
                 control={form.control}
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Yeni Şifre</FormLabel>
+                    <FormLabel>Şifre</FormLabel>
                     <div className="relative">
                       <FormControl>
                         <Input
@@ -158,7 +182,7 @@ function ResetPassword() {
                 )}
               />
 
-              {/* 2. ŞİFRE TEKRAR ALANI */}
+              {/* Şifre Tekrar Alanı */}
               <FormField
                 control={form.control}
                 name="confirmPassword"
@@ -190,25 +214,35 @@ function ResetPassword() {
 
               <Button
                 type="submit"
-                className="w-full bg-gray-900 hover:bg-gray-800 text-white mt-4"
+                className="w-full bg-gray-900 hover:bg-gray-800 text-white mt-2"
                 disabled={form.formState.isSubmitting}
               >
                 {form.formState.isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Güncelleniyor...
+                    İşleniyor...
                   </>
                 ) : (
-                  "Şifreyi Kaydet"
+                  "Kayıt Ol"
                 )}
               </Button>
 
             </form>
           </Form>
+
+          <div className="mt-6 text-center text-sm text-gray-600">
+            Zaten bir hesabın var mı?{' '}
+            <Link
+              to="/login"
+              className="text-blue-600 hover:text-blue-800 font-semibold hover:underline"
+            >
+              Giriş Yap
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>
   )
 }
 
-export default ResetPassword
+export default Register

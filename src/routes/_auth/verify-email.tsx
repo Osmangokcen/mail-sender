@@ -1,16 +1,17 @@
-import { createFileRoute, Link, useSearch } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState, useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react'
 import { authService } from "@/services/authService"
+import { getErrorMessage } from "@/utils/errorHandler"
 
 // URL'den "code" parametresini okumak için
 type VerifyEmailSearch = {
   code?: string
 }
 
-export const Route = createFileRoute('/verify-email')({
+export const Route = createFileRoute('/_auth/verify-email')({
   component: VerifyEmailPage,
   validateSearch: (search: Record<string, unknown>): VerifyEmailSearch => {
     return {
@@ -20,7 +21,7 @@ export const Route = createFileRoute('/verify-email')({
 })
 
 function VerifyEmailPage() {
-  const { code } = useSearch({ from: '/verify-email' })
+  const { code } = Route.useSearch()
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
   const [message, setMessage] = useState('')
   const verifyCalled = useRef(false)
@@ -48,17 +49,12 @@ function VerifyEmailPage() {
           setStatus('success')
           setMessage(typeof result === 'string' ? result : 'Hesabınız başarıyla doğrulandı!')
         }
-      } catch (error: any) {
+      } catch (error) {
         setStatus('error')
         console.error("Doğrulama hatası:", error)
 
-        if (error.response?.data?.message) {
-          setMessage(error.response.data.message)
-        } else if (typeof error.response?.data === 'string') {
-          setMessage(error.response.data)
-        } else {
-          setMessage('Doğrulama sırasında bir hata oluştu.')
-        }
+        const errorMessage = getErrorMessage(error, 'Doğrulama sırasında bir hata oluştu.')
+        setMessage(errorMessage)
       }
     }
 

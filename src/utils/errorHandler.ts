@@ -1,8 +1,12 @@
-export const getErrorMessage = (error: any, defaultMessage: string = "Bir hata oluştu.", suppressValidation: boolean = false): string => {
+import { AxiosError } from "axios";
+
+export const getErrorMessage = (error: unknown, defaultMessage: string = "Bir hata oluştu.", suppressValidation: boolean = false): string => {
     let errorMessage = defaultMessage;
 
-    if (error.response) {
-        const data = error.response.data;
+    const axiosError = error as AxiosError<any>; // Type casting for AxiosError properties
+
+    if (axiosError.response) {
+        const data = axiosError.response.data;
 
         if (!suppressValidation && data?.errors && Array.isArray(data.errors) && data.errors.length > 0) {
             errorMessage = data.errors[0].detail;
@@ -22,9 +26,9 @@ export const getErrorMessage = (error: any, defaultMessage: string = "Bir hata o
             // Backend'den data geliyor ama message veya string değilse (örn. boş obje, belirsiz tip vb.)
             errorMessage = defaultMessage;
         }
-    } else if (error.request) {
+    } else if (axiosError.request) {
         errorMessage = "Sunucuya erişilemiyor. (Network Error)";
-    } else if (error.message) {
+    } else if (axiosError.message) {
         errorMessage = defaultMessage;
     }
 

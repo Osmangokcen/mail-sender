@@ -1,6 +1,4 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
-import Cookies from 'js-cookie'
-import { DashboardLayout } from '@/components/layout/dashboard-layout'
+import { createFileRoute } from '@tanstack/react-router'
 import { DataTable } from '@/components/data-table'
 import { type ColumnDef } from '@tanstack/react-table'
 import { Button } from '@/components/ui/button'
@@ -15,15 +13,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-export const Route = createFileRoute('/events')({
-    beforeLoad: async () => {
-        const token = Cookies.get('token');
-        if (!token) {
-            throw redirect({
-                to: '/login',
-            });
-        }
-    },
+export const Route = createFileRoute('/_app/events')({
     component: EventsPage,
 })
 
@@ -88,7 +78,7 @@ function EventsPage() {
                 page: 0,
                 size: 50,
             });
-            setData((result.content as any) || []);
+            setData(result.content || []);
         } catch (error) {
             console.error("Olay verileri alınırken hata oluştu:", error);
             toast.error("Olaylar yüklenemedi.");
@@ -102,38 +92,36 @@ function EventsPage() {
     }, [fetchEvents])
 
     return (
-        <DashboardLayout>
-            <div className="p-6 max-w-7xl mx-auto">
-                <h1 className="text-2xl font-bold text-slate-800 tracking-tight mb-6">Olaylar</h1>
+        <div className="p-6 max-w-7xl mx-auto h-full">
+            <h1 className="text-2xl font-bold text-slate-800 tracking-tight mb-6">Olaylar</h1>
 
-                <div className="bg-white border rounded-md shadow-sm mb-4">
-                    <div className="flex items-center p-2 gap-2 border-b">
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="h-8 text-sm font-normal border-r rounded-none px-4">
-                                    Tüm olaylar <ChevronDown className="ml-2 h-4 w-4 text-slate-400" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                                <DropdownMenuItem>Tüm olaylar</DropdownMenuItem>
-                                <DropdownMenuItem>API hataları</DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+            <div className="bg-white border rounded-md shadow-sm mb-4">
+                <div className="flex items-center p-2 gap-2 border-b">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" className="h-8 text-sm font-normal border-r rounded-none px-4">
+                                Tüm olaylar <ChevronDown className="ml-2 h-4 w-4 text-slate-400" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem>Tüm olaylar</DropdownMenuItem>
+                            <DropdownMenuItem>API hataları</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
 
-                        <Button onClick={() => fetchEvents()} variant="ghost" size="icon" className="h-8 w-8 text-slate-500">
-                            <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-                        </Button>
-                    </div>
+                    <Button onClick={() => fetchEvents()} variant="ghost" size="icon" className="h-8 w-8 text-slate-500">
+                        <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+                    </Button>
+                </div>
 
-                    <div className="p-0">
-                        {isLoading ? (
-                            <div className="p-8 text-center text-slate-500">Yükleniyor...</div>
-                        ) : (
-                            <DataTable columns={columns} data={data} />
-                        )}
-                    </div>
+                <div className="p-0">
+                    {isLoading ? (
+                        <div className="p-8 text-center text-slate-500">Yükleniyor...</div>
+                    ) : (
+                        <DataTable columns={columns} data={data} />
+                    )}
                 </div>
             </div>
-        </DashboardLayout>
+        </div>
     )
 }

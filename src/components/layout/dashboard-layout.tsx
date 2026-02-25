@@ -12,7 +12,14 @@ import {
     Settings
 } from 'lucide-react'
 
-const navigation = [
+interface NavItem {
+    name: string;
+    href: string;
+    icon: React.ElementType;
+    badge?: string;
+}
+
+const navigation: NavItem[] = [
     { name: 'Email Servisleri', href: '/services', icon: LayoutDashboard },
     { name: 'Email Şablonları', href: '/templates', icon: FileText },
     { name: 'Email Geçmişi', href: '/email-history', icon: History },
@@ -83,9 +90,9 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                                     >
                                         <item.icon className="h-4 w-4" />
                                         {item.name}
-                                        {(item as any).badge && (
+                                        {item.badge && (
                                             <span className="ml-auto rounded-sm bg-primary px-1.5 py-0.5 text-[10px] font-bold text-white uppercase">
-                                                {(item as any).badge}
+                                                {item.badge}
                                             </span>
                                         )}
                                     </Link>

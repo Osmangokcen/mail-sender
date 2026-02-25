@@ -1,5 +1,5 @@
 import { api as apiClient } from "./axiosClient";
-import type { MailLogResponse } from "@/routes/email-history";
+import type { MailLogResponse } from "@/routes/_app/email-history";
 
 export interface PageMailLogResponse {
     content: MailLogResponse[];
@@ -57,7 +57,7 @@ export const mailService = {
 
         // axiosClient.ts üzerinden gelen response yapısına göre ayarlıyoruz
         // Swagger'dan gelen veri genelde doğrudan objeye veya data.data içine sarılı gelir.
-        return (response.data as any)?.data || response.data;
+        return 'data' in response.data ? response.data.data : response.data;
     },
 
     // Olayları Getir (swagger endpoint: /api/v1/events)
@@ -70,6 +70,6 @@ export const mailService = {
             }
         });
 
-        return (response.data as any)?.data || response.data;
+        return 'data' in response.data ? response.data.data : response.data;
     }
 };

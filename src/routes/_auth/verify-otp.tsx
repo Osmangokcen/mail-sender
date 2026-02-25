@@ -3,12 +3,13 @@ import { z } from 'zod'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { authService } from "@/services/authService";
+import { getErrorMessage } from "@/utils/errorHandler";
 
 const verifySearchSchema = z.object({
   token: z.string().optional(),
 })
 
-export const Route = createFileRoute('/verify-otp')({
+export const Route = createFileRoute('/_auth/verify-otp')({
 
   validateSearch: (search) => verifySearchSchema.parse(search),
 
@@ -50,7 +51,7 @@ function VerifyOtpComponent() {
 
       console.log("OTP Doğrulama Ham Cevabı:", result);
 
-      const responseData = (typeof result === "object" && result !== null) ? (result as any).data : result;
+      const responseData = (typeof result === "object" && result !== null && 'data' in result) ? (result as Record<string, unknown>).data : result;
 
       if (
         result === "error" ||
@@ -69,9 +70,10 @@ function VerifyOtpComponent() {
         to: '/reset-password',
         search: { token },
       })
-    } catch (error: any) {
+    } catch (error) {
       console.error("OTP Hatası:", error);
-      toast.error(error.response?.data?.message || "Hatalı OTP kodu girdiniz.");
+      const errorMessage = getErrorMessage(error, "Hatalı OTP kodu girdiniz.");
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false)
     }

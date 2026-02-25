@@ -26,7 +26,7 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 
-export const Route = createFileRoute("/forgot-password")({
+export const Route = createFileRoute("/_auth/forgot-password")({
   component: ForgotPasswordPage,
 });
 
@@ -46,7 +46,6 @@ function ForgotPasswordPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      // Backend'e e-posta sıfırlama isteği (Query param olarak gidiyor)
       await authService.forgotPassword({ email: values.email });
 
       toast.success("Şifre Sıfırlama İstendi", {
@@ -54,7 +53,7 @@ function ForgotPasswordPage() {
       });
 
       form.reset();
-    } catch (error: any) {
+    } catch (error) {
       console.error("Şifre sıfırlama hatası:", error);
       const errorMessage = getErrorMessage(error, "Bağlantı gönderilemedi.");
 

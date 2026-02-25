@@ -69,19 +69,29 @@ export const authService = {
     await apiClient.post("/auth/reset-password", { data: backendPayload });
   },
 
-  // Email Doğrulama (Kayıt için)
   verifyEmail: async (code: string): Promise<string> => {
-    const response = await apiClient.get<any>("/auth/verify", {
+    const response = await apiClient.get<{ message?: string } | string>("/auth/verify", {
       params: { code }
     });
-    return response.data?.message || response.data;
+    const data = response.data;
+    if (typeof data === 'object' && data !== null) {
+      if ('message' in data && data.message) return String(data.message);
+      if ('data' in data && data.data) return String(data.data);
+      return JSON.stringify(data);
+    }
+    return String(data);
   },
 
-  // Şifre Sıfırlama için OTP Doğrulama
   verifyOtp: async (token: string, code: string): Promise<string> => {
-    const response = await apiClient.post<any>("/auth/verify-otp", {
+    const response = await apiClient.post<{ message?: string } | string>("/auth/verify-otp", {
       data: { token, otp: code }
     });
-    return response.data?.message || response.data;
+    const data = response.data;
+    if (typeof data === 'object' && data !== null) {
+      if ('message' in data && data.message) return String(data.message);
+      if ('data' in data && data.data) return String(data.data);
+      return JSON.stringify(data);
+    }
+    return String(data);
   }
 };
