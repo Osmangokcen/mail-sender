@@ -14,8 +14,8 @@ import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { authService } from "@/services/authService";
 import { toast } from "sonner";
-import Cookies from 'js-cookie';
 import { getErrorMessage } from "@/utils/errorHandler";
+import { useAuth } from '@/components/common/AuthContext';
 
 export const Route = createFileRoute('/_auth/login')({
   component: LoginPage,
@@ -23,6 +23,7 @@ export const Route = createFileRoute('/_auth/login')({
 
 function LoginPage() {
   const navigate = useNavigate()
+  const { login } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -30,37 +31,76 @@ function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
 
     if (!email.trim() || !password.trim()) {
       toast.error("E-posta ve şifre alanları boş bırakılamaz.");
       return;
     }
 
-    setIsLoading(true)
+    setIsLoading(true);
 
     try {
       const response = await authService.login({ email, password });
 
-      //token bilgisi cookie'ye kaydediliyor
-      Cookies.set('token', response.token, {
-        expires: 7,
-        secure: true,
-        sameSite: 'strict'
-      });
+      let finalToken = response.token;
 
-      if (response.user && response.user.name) {
-        localStorage.setItem('username', response.user.name);
+      if (typeof finalToken !== 'string' || finalToken.trim() === '') {
+        console.error("KRİTİK HATA: Sunucudan alınan token geçersiz veya undefined! (Gelen Yanıt:", response, ")");
+        toast.error("Giriş başarısız oldu: Sunucudan token okunamadı.");
+        setIsLoading(false);
+        return;
+      }
+
+      const userObj = response.user;
+      if (userObj && userObj.firstName) {
+        login(finalToken, {
+          firstName: userObj.firstName,
+          lastName: userObj.lastName || '',
+          email: email,
+          role: userObj.role
+        });
       } else {
-        localStorage.setItem('username', email);
+        // Login yanıtında isim yoksa, profil endpoint'inden çek
+        try {
+          const account = await authService.getCurrentAccount(finalToken);
+          login(finalToken, {
+            firstName: account.firstName,
+            lastName: account.lastName || '',
+            email: account.email,
+            role: account.role
+          });
+        } catch {
+          login(finalToken, {
+            firstName: email,
+            lastName: '',
+            email: email
+          });
+        }
       }
 
       toast.success("Giriş Başarılı");
-      await navigate({ to: '/dashboard' });
+      await navigate({ to: '/mail-configs' });
 
-    } catch (error) {
-      console.error("Giriş Hatası:", error);
-      const errorMessage = getErrorMessage(error, "Kullanıcı adı veya şifre hatalı.", true);
+    } catch (error: unknown) {
+      // validation suppression'ı kapattık ki backend'den gelen "disabled" hatasını okuyabilelim
+      let errorMessage = getErrorMessage(error, "Kullanıcı adı veya şifre hatalı.", false);
+      
+      // Gelen metinde hesabın onaysız olduğuna dair anahtar kelimeler varsa daha net bir Türkçeye çevir
+      const errStr = (errorMessage + JSON.stringify((error as any)?.response?.data || {})).toLowerCase();
+      
+      if (
+        errStr.includes("disabled") || 
+        errStr.includes("verify") || 
+        errStr.includes("not enabled") || 
+        errStr.includes("onaylanma") ||
+        errStr.includes("inactive")
+      ) {
+        errorMessage = "Hesabınız henüz onaylanmamış! Lütfen e-postanıza gönderilen onay linkine veya koduna tıklayarak hesabınızı doğrulayın.";
+      } else if (errStr.includes("bad credentials")) {
+        errorMessage = "Kullanıcı adı veya şifre hatalı.";
+      }
+
       toast.error(errorMessage);
     } finally {
       setIsLoading(false)
@@ -71,6 +111,9 @@ function LoginPage() {
     <div className="flex h-screen w-full items-center justify-center bg-gray-100 overflow-hidden">
       <Card className="w-full max-w-md shadow-lg mx-4">
         <CardHeader className="space-y-1">
+          <Link to="/" className="flex justify-center mb-2 cursor-pointer transition-opacity hover:opacity-80">
+            <img src="/logo.png" alt="Aselsis Logo" className="h-16 w-16 object-contain" />
+          </Link>
           <CardTitle className="text-2xl font-bold text-center text-primary">
             Aselsis Mail Sender
           </CardTitle>
@@ -86,7 +129,6 @@ function LoginPage() {
               <Input
                 id="email"
                 type="text"
-                placeholder="ornek@sirket.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -97,7 +139,6 @@ function LoginPage() {
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="******"
                   className="pr-10"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

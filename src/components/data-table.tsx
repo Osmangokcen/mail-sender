@@ -9,6 +9,8 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  getExpandedRowModel,
+  type Row,
 } from "@tanstack/react-table"
 
 import {
@@ -24,11 +26,13 @@ import { Button } from "@/components/ui/button"
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  renderSubComponent?: (props: { row: Row<TData> }) => React.ReactNode
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  renderSubComponent,
 }: DataTableProps<TData, TValue>) {
   
   const [sorting, setSorting] = React.useState<SortingState>([])
@@ -40,6 +44,8 @@ export function DataTable<TData, TValue>({
     getPaginationRowModel: getPaginationRowModel(), 
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
+    getRowCanExpand: () => !!renderSubComponent,
+    getExpandedRowModel: getExpandedRowModel(),
     state: {
       sorting,
     },
@@ -71,19 +77,29 @@ export function DataTable<TData, TValue>({
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
+                <React.Fragment key={row.id}>
+                  <TableRow
+                    data-state={row.getIsSelected() && "selected"}
+                    onClick={renderSubComponent ? () => row.toggleExpanded() : undefined}
+                    className={renderSubComponent ? "cursor-pointer hover:bg-slate-50" : ""}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  {row.getIsExpanded() && renderSubComponent && (
+                    <TableRow className="bg-slate-50/50 hover:bg-slate-50/50">
+                      <TableCell colSpan={row.getVisibleCells().length} className="p-0 border-b">
+                        {renderSubComponent({ row })}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </React.Fragment>
               ))
             ) : (
               <TableRow>

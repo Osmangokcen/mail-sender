@@ -1,4 +1,6 @@
-import { api as apiClient } from "./axiosClient";
+import { apiClient } from "./axiosClient";
+import Cookies from 'js-cookie';
+
 export interface ForgotPasswordPayload {
   email: string;
 }
@@ -9,7 +11,8 @@ export interface ResetPasswordPayload {
 }
 
 export interface RegisterPayload {
-  fullName: string;
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
 }
@@ -19,79 +22,83 @@ export interface LoginPayload {
   password: string;
 }
 
+export interface RegisterResponse {
+  message: string;
+  email: string;
+}
 
 export interface LoginResponse {
   token: string;
   user: {
-    name: string;
+    firstName: string;
+    lastName: string;
     role: string;
   };
 }
 
+export interface AccountInfoResponse {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: string;
+  is2faEnabled?: boolean;
+  publicKey?: string;
+  privateKey?: string;
+}
+
 export const authService = {
-  // Kayıt Ol
-  register: async (payload: RegisterPayload): Promise<void> => {
-
-    const nameParts = payload.fullName.trim().split(/\s+/);
-    const firstName = nameParts[0];
-    const lastName = nameParts.slice(1).join(" ") || ".";
-
+  /** 1. Kayıt Ol (Register) */
+  register: async (payload: RegisterPayload): Promise<RegisterResponse> => {
     const backendPayload = {
-      firstName: firstName,
-      lastName: lastName,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
       email: payload.email,
       password: payload.password
     };
 
-    await apiClient.post("/auth/register", { data: backendPayload });
+    return await apiClient.post<RegisterResponse>("/auth/register", { data: backendPayload });
   },
 
-  // Giriş Yap
+  /** 2. Giriş Yap (Login) */
   login: async (payload: LoginPayload): Promise<LoginResponse> => {
-
-    const response = await apiClient.post<{ data: LoginResponse }>("/auth/login", { data: payload });
-    return response.data.data;
+    return await apiClient.post<LoginResponse>("/auth/login", { data: payload });
   },
 
+  /** 3. Geçerli Oturumu ve Hesabı Getir (Me) */
+  getCurrentAccount: async (token?: string): Promise<AccountInfoResponse> => {
+    const activeToken = (token || Cookies.get('token') || '').replace(/^["']|["']$/g, '').trim();
+    const config = activeToken ? { headers: { Authorization: `Bearer ${activeToken}` } } : {};
+    return await apiClient.get<AccountInfoResponse>("/auth/me", config);
+  },
+
+  /** 4. Şifreleme (API) Anahtarlarını Yenile */
+  refreshKeys: async (): Promise<AccountInfoResponse> => {
+    return await apiClient.post<AccountInfoResponse>("/accounts/keys");
+  },
+
+  /** 5. Şifremi Unuttum E-postası Talebi */
   forgotPassword: async (payload: ForgotPasswordPayload): Promise<void> => {
-    // Swagger'a göre parametre 'query' olarak gönderilmelidir. (POST /api/v1/auth/forgot-password?email=...)
     await apiClient.post("/auth/forgot-password", null, {
       params: { email: payload.email }
     });
   },
 
+  /** 6. Şifreyi Sıfırla (Güncelle) */
   resetPassword: async (payload: ResetPasswordPayload): Promise<void> => {
-    const backendPayload = {
-      token: payload.token,
-      newPassword: payload.password
-    };
-
+    const backendPayload = { token: payload.token, newPassword: payload.password };
     await apiClient.post("/auth/reset-password", { data: backendPayload });
   },
 
+  /** 7. E-Posta Kaydını Doğrula */
   verifyEmail: async (code: string): Promise<string> => {
-    const response = await apiClient.get<{ message?: string } | string>("/auth/verify", {
-      params: { code }
-    });
-    const data = response.data;
-    if (typeof data === 'object' && data !== null) {
-      if ('message' in data && data.message) return String(data.message);
-      if ('data' in data && data.data) return String(data.data);
-      return JSON.stringify(data);
-    }
-    return String(data);
+    return await apiClient.get<string>("/auth/verify", { params: { code } });
   },
 
+  /** 8. OTP (İki Aşamalı) Doğrulama Kodu Onayı */
   verifyOtp: async (token: string, code: string): Promise<string> => {
-    const response = await apiClient.post<{ message?: string } | string>("/auth/verify-otp", {
+    return await apiClient.post<string>("/auth/verify-otp", {
       data: { token, otp: code }
     });
-    const data = response.data;
-    if (typeof data === 'object' && data !== null) {
-      if ('message' in data && data.message) return String(data.message);
-      if ('data' in data && data.data) return String(data.data);
-      return JSON.stringify(data);
-    }
-    return String(data);
   }
 };

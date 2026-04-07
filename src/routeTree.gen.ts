@@ -9,6 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as ContactFormRouteImport } from './routes/contact-form'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
@@ -18,10 +20,28 @@ import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-pass
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
+import { Route as AppTemplatesRouteImport } from './routes/_app/templates'
+import { Route as AppTeamRouteImport } from './routes/_app/team'
+import { Route as AppSuppressionsRouteImport } from './routes/_app/suppressions'
+import { Route as AppSupportRouteImport } from './routes/_app/support'
+import { Route as AppStatisticsRouteImport } from './routes/_app/statistics'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppSendMailRouteImport } from './routes/_app/send-mail'
+import { Route as AppMailConfigsRouteImport } from './routes/_app/mail-configs'
 import { Route as AppEventsRouteImport } from './routes/_app/events'
 import { Route as AppEmailHistoryRouteImport } from './routes/_app/email-history'
-import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppContactsRouteImport } from './routes/_app/contacts'
 
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactFormRoute = ContactFormRouteImport.update({
+  id: '/contact-form',
+  path: '/contact-form',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
@@ -65,6 +85,46 @@ const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => AuthRoute,
 } as any)
+const AppTemplatesRoute = AppTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTeamRoute = AppTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSuppressionsRoute = AppSuppressionsRouteImport.update({
+  id: '/suppressions',
+  path: '/suppressions',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSupportRoute = AppSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStatisticsRoute = AppStatisticsRouteImport.update({
+  id: '/statistics',
+  path: '/statistics',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSendMailRoute = AppSendMailRouteImport.update({
+  id: '/send-mail',
+  path: '/send-mail',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMailConfigsRoute = AppMailConfigsRouteImport.update({
+  id: '/mail-configs',
+  path: '/mail-configs',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppEventsRoute = AppEventsRouteImport.update({
   id: '/events',
   path: '/events',
@@ -75,17 +135,27 @@ const AppEmailHistoryRoute = AppEmailHistoryRouteImport.update({
   path: '/email-history',
   getParentRoute: () => AppRoute,
 } as any)
-const AppDashboardRoute = AppDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const AppContactsRoute = AppContactsRouteImport.update({
+  id: '/contacts',
+  path: '/contacts',
   getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/dashboard': typeof AppDashboardRoute
+  '/contact-form': typeof ContactFormRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/contacts': typeof AppContactsRoute
   '/email-history': typeof AppEmailHistoryRoute
   '/events': typeof AppEventsRoute
+  '/mail-configs': typeof AppMailConfigsRoute
+  '/send-mail': typeof AppSendMailRoute
+  '/settings': typeof AppSettingsRoute
+  '/statistics': typeof AppStatisticsRoute
+  '/support': typeof AppSupportRoute
+  '/suppressions': typeof AppSuppressionsRoute
+  '/team': typeof AppTeamRoute
+  '/templates': typeof AppTemplatesRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
@@ -95,9 +165,19 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/dashboard': typeof AppDashboardRoute
+  '/contact-form': typeof ContactFormRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/contacts': typeof AppContactsRoute
   '/email-history': typeof AppEmailHistoryRoute
   '/events': typeof AppEventsRoute
+  '/mail-configs': typeof AppMailConfigsRoute
+  '/send-mail': typeof AppSendMailRoute
+  '/settings': typeof AppSettingsRoute
+  '/statistics': typeof AppStatisticsRoute
+  '/support': typeof AppSupportRoute
+  '/suppressions': typeof AppSuppressionsRoute
+  '/team': typeof AppTeamRoute
+  '/templates': typeof AppTemplatesRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
@@ -110,9 +190,19 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
-  '/_app/dashboard': typeof AppDashboardRoute
+  '/contact-form': typeof ContactFormRoute
+  '/unsubscribe': typeof UnsubscribeRoute
+  '/_app/contacts': typeof AppContactsRoute
   '/_app/email-history': typeof AppEmailHistoryRoute
   '/_app/events': typeof AppEventsRoute
+  '/_app/mail-configs': typeof AppMailConfigsRoute
+  '/_app/send-mail': typeof AppSendMailRoute
+  '/_app/settings': typeof AppSettingsRoute
+  '/_app/statistics': typeof AppStatisticsRoute
+  '/_app/support': typeof AppSupportRoute
+  '/_app/suppressions': typeof AppSuppressionsRoute
+  '/_app/team': typeof AppTeamRoute
+  '/_app/templates': typeof AppTemplatesRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
@@ -124,9 +214,19 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/dashboard'
+    | '/contact-form'
+    | '/unsubscribe'
+    | '/contacts'
     | '/email-history'
     | '/events'
+    | '/mail-configs'
+    | '/send-mail'
+    | '/settings'
+    | '/statistics'
+    | '/support'
+    | '/suppressions'
+    | '/team'
+    | '/templates'
     | '/forgot-password'
     | '/login'
     | '/register'
@@ -136,9 +236,19 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/dashboard'
+    | '/contact-form'
+    | '/unsubscribe'
+    | '/contacts'
     | '/email-history'
     | '/events'
+    | '/mail-configs'
+    | '/send-mail'
+    | '/settings'
+    | '/statistics'
+    | '/support'
+    | '/suppressions'
+    | '/team'
+    | '/templates'
     | '/forgot-password'
     | '/login'
     | '/register'
@@ -150,9 +260,19 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/_auth'
-    | '/_app/dashboard'
+    | '/contact-form'
+    | '/unsubscribe'
+    | '/_app/contacts'
     | '/_app/email-history'
     | '/_app/events'
+    | '/_app/mail-configs'
+    | '/_app/send-mail'
+    | '/_app/settings'
+    | '/_app/statistics'
+    | '/_app/support'
+    | '/_app/suppressions'
+    | '/_app/team'
+    | '/_app/templates'
     | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/register'
@@ -165,10 +285,26 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
+  ContactFormRoute: typeof ContactFormRoute
+  UnsubscribeRoute: typeof UnsubscribeRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact-form': {
+      id: '/contact-form'
+      path: '/contact-form'
+      fullPath: '/contact-form'
+      preLoaderRoute: typeof ContactFormRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth': {
       id: '/_auth'
       path: ''
@@ -232,6 +368,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthForgotPasswordRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_app/templates': {
+      id: '/_app/templates'
+      path: '/templates'
+      fullPath: '/templates'
+      preLoaderRoute: typeof AppTemplatesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/team': {
+      id: '/_app/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof AppTeamRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/suppressions': {
+      id: '/_app/suppressions'
+      path: '/suppressions'
+      fullPath: '/suppressions'
+      preLoaderRoute: typeof AppSuppressionsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/support': {
+      id: '/_app/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof AppSupportRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/statistics': {
+      id: '/_app/statistics'
+      path: '/statistics'
+      fullPath: '/statistics'
+      preLoaderRoute: typeof AppStatisticsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/send-mail': {
+      id: '/_app/send-mail'
+      path: '/send-mail'
+      fullPath: '/send-mail'
+      preLoaderRoute: typeof AppSendMailRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/mail-configs': {
+      id: '/_app/mail-configs'
+      path: '/mail-configs'
+      fullPath: '/mail-configs'
+      preLoaderRoute: typeof AppMailConfigsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/events': {
       id: '/_app/events'
       path: '/events'
@@ -246,26 +438,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEmailHistoryRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/dashboard': {
-      id: '/_app/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AppDashboardRouteImport
+    '/_app/contacts': {
+      id: '/_app/contacts'
+      path: '/contacts'
+      fullPath: '/contacts'
+      preLoaderRoute: typeof AppContactsRouteImport
       parentRoute: typeof AppRoute
     }
   }
 }
 
 interface AppRouteChildren {
-  AppDashboardRoute: typeof AppDashboardRoute
+  AppContactsRoute: typeof AppContactsRoute
   AppEmailHistoryRoute: typeof AppEmailHistoryRoute
   AppEventsRoute: typeof AppEventsRoute
+  AppMailConfigsRoute: typeof AppMailConfigsRoute
+  AppSendMailRoute: typeof AppSendMailRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppStatisticsRoute: typeof AppStatisticsRoute
+  AppSupportRoute: typeof AppSupportRoute
+  AppSuppressionsRoute: typeof AppSuppressionsRoute
+  AppTeamRoute: typeof AppTeamRoute
+  AppTemplatesRoute: typeof AppTemplatesRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppDashboardRoute: AppDashboardRoute,
+  AppContactsRoute: AppContactsRoute,
   AppEmailHistoryRoute: AppEmailHistoryRoute,
   AppEventsRoute: AppEventsRoute,
+  AppMailConfigsRoute: AppMailConfigsRoute,
+  AppSendMailRoute: AppSendMailRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppStatisticsRoute: AppStatisticsRoute,
+  AppSupportRoute: AppSupportRoute,
+  AppSuppressionsRoute: AppSuppressionsRoute,
+  AppTeamRoute: AppTeamRoute,
+  AppTemplatesRoute: AppTemplatesRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -294,6 +502,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
+  ContactFormRoute: ContactFormRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

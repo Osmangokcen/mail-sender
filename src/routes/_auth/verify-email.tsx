@@ -42,12 +42,12 @@ function VerifyEmailPage() {
         const result = await authService.verifyEmail(code)
 
 
-        if (result === 'already_verified' || (typeof result === 'object' && (result as any)?.data === 'already_verified')) {
+        if (result === 'already_verified') {
           setStatus('error')
           setMessage('Bu bağlantı daha önce kullanılmış veya süresi dolmuş.')
         } else {
           setStatus('success')
-          setMessage(typeof result === 'string' ? result : 'Hesabınız başarıyla doğrulandı!')
+          setMessage(result || 'Hesabınız başarıyla doğrulandı!')
         }
       } catch (error) {
         setStatus('error')

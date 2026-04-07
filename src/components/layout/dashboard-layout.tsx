@@ -1,15 +1,17 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import { useState, useEffect, type ReactNode } from 'react'
-import Cookies from 'js-cookie'
+import React, { useState, type ReactNode } from 'react'
+import { useAuth } from '@/components/common/AuthContext'
 import {
     LayoutDashboard,
-    Mail,
     FileText,
     History,
     Activity,
     BarChart,
     UserCircle,
-    Settings
+    Settings,
+    LogOut,
+    Ban,
+    Users
 } from 'lucide-react'
 
 interface NavItem {
@@ -20,34 +22,40 @@ interface NavItem {
 }
 
 const navigation: NavItem[] = [
-    { name: 'Email Servisleri', href: '/services', icon: LayoutDashboard },
+    { name: 'Email Servisleri', href: '/mail-configs', icon: LayoutDashboard },
     { name: 'Email Şablonları', href: '/templates', icon: FileText },
     { name: 'Email Geçmişi', href: '/email-history', icon: History },
+    { name: 'Engellenenler', href: '/suppressions', icon: Ban },
+    { name: 'Rehber', href: '/contacts', icon: Users },
     { name: 'Olaylar', href: '/events', icon: Activity },
     { name: 'İstatistikler', href: '/statistics', icon: BarChart },
     { name: 'Takım Üyeleri', href: '/team', icon: UserCircle },
-    { name: 'Hesap', href: '/account', icon: Settings },
-    { name: 'Kişisel Ayarlar', href: '/settings', icon: Settings },
+    { name: 'Ayarlar', href: '/settings', icon: Settings },
 ];
 
 export function DashboardLayout({ children }: { children: ReactNode }) {
     const location = useLocation()
     const navigate = useNavigate()
-    const [username, setUsername] = useState('Kullanıcı')
+    const { user, logout } = useAuth()
+    const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
 
-    useEffect(() => {
-        const storedName = localStorage.getItem('username')
-        if (storedName) {
-            setUsername(storedName)
-        }
-    }, [])
+    // useAuth içindeki user state'i artık otomatik güncelleniyor
+    const username = user?.firstName || 'Kullanıcı'
 
     const isActive = (path: string) => location.pathname === path
 
     const handleLogout = () => {
-        Cookies.remove('token')
-        localStorage.removeItem('username')
-        navigate({ to: '/login' })
+        setIsLogoutModalOpen(true)
+    }
+
+    const confirmLogout = () => {
+        setIsLogoutModalOpen(false)
+        logout()
+        navigate({ to: '/' })
+    }
+
+    const cancelLogout = () => {
+        setIsLogoutModalOpen(false)
     }
 
     return (
@@ -55,7 +63,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             {/* Top Header */}
             <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-white px-4 sm:px-6 shadow-sm">
                 <div className="flex items-center gap-2 text-primary">
-                    <Mail className="h-6 w-6" />
+                    <img src="/logo.png" alt="Aselsis Logo" className="h-8 w-8 object-contain" />
                     <span className="text-xl font-bold tracking-tight">Aselsis MailSender</span>
                 </div>
 
@@ -66,7 +74,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                             Merhaba, {username}
                         </div>
                         <span className="cursor-pointer hover:text-primary transition-colors">Dökümanlar</span>
-                        <span className="cursor-pointer hover:text-primary transition-colors">Destek</span>
+                        <Link to="/support" className="cursor-pointer hover:text-primary transition-colors">Destek</Link>
                         <span onClick={handleLogout} className="cursor-pointer hover:text-red-500 transition-colors">Çıkış Yap</span>
                     </div>
                 </div>
@@ -82,7 +90,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                                 return (
                                     <Link
                                         key={index}
-                                        to={item.href as any}
+                                        to={item.href as React.ComponentProps<typeof Link>['to']}
                                         className={`flex items-center gap-3 rounded-md px-3 py-2.5 transition-all mb-1 ${isNavActive
                                             ? "bg-primary/10 text-primary font-semibold border-l-4 border-primary"
                                             : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 border-l-4 border-transparent"
@@ -107,6 +115,39 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                     {children}
                 </main>
             </div>
+
+            {/* Logout Modal */}
+            {isLogoutModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+                    <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+                        <div className="flex flex-col items-center text-center">
+                            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+                                <LogOut className="h-6 w-6 text-red-600" />
+                            </div>
+                            <h3 className="mb-2 text-lg font-semibold text-gray-900">
+                                Çıkış Yapmak Üzeresiniz
+                            </h3>
+                            <p className="mb-6 text-sm text-gray-500">
+                                Hesabınızdan çıkış yapmak istediğinize emin misiniz? Bu işlemden sonra oturumunuz sonlandırılacak.
+                            </p>
+                            <div className="flex w-full gap-3">
+                                <button
+                                    onClick={cancelLogout}
+                                    className="flex-1 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                                >
+                                    İptal
+                                </button>
+                                <button
+                                    onClick={confirmLogout}
+                                    className="flex-1 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                                >
+                                    Evet, Çıkış Yap
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

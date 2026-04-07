@@ -26,12 +26,11 @@ export const Route = createFileRoute('/_auth/register')({
 })
 
 const registerSchema = z.object({
-  fullName: z.string().min(2, 'Ad Soyad en az 2 karakter olmalıdır'),
+  firstName: z.string().min(2, 'Ad en az 2 karakter olmalıdır'),
+  lastName: z.string().min(2, 'Soyad en az 2 karakter olmalıdır'),
   email: z.string().email('Geçerli bir e-posta adresi giriniz'),
   password: z.string()
-    .min(8, 'Şifre en az 8 karakter olmalıdır')
-    .max(20, 'Şifre en fazla 20 karakter olabilir')
-    .regex(/[A-Z]/, 'Şifre en az 1 büyük harf içermelidir'),
+    .min(8, 'Şifre en az 8 karakter olmalıdır'),
   confirmPassword: z.string()
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Şifreler eşleşmiyor",
@@ -49,7 +48,8 @@ function Register() {
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      fullName: "",
+      firstName: "",
+      lastName: "",
       email: "",
       password: "",
       confirmPassword: "",
@@ -59,26 +59,16 @@ function Register() {
 
   const onSubmit = async (values: RegisterFormValues) => {
 
-    const requestBody = {
-      data: {
-        fullName: values.fullName,
-        email: values.email,
-        password: values.password
-      }
-    };
-
-    console.log("Kayıt İsteği (API Standart):", requestBody);
-
     try {
-
       await authService.register({
-        fullName: values.fullName,
+        firstName: values.firstName,
+        lastName: values.lastName,
         email: values.email,
         password: values.password
       });
 
       toast.success('Kayıt Başarılı!', {
-        description: 'Hesabınız oluşturuldu. Giriş sayfasına yönlendiriliyorsunuz...',
+        description: 'Hesabınız oluşturuldu. Lütfen e-postanıza giden maili onaylayınız.',
       })
 
       setTimeout(() => {
@@ -99,6 +89,9 @@ function Register() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 font-sans">
       <Card className="w-full max-w-md shadow-lg border-gray-100 bg-white">
         <CardHeader>
+          <Link to="/" className="flex justify-center mb-2 cursor-pointer transition-opacity hover:opacity-80">
+            <img src="/logo.png" alt="Aselsis Logo" className="h-16 w-16 object-contain" />
+          </Link>
           <CardTitle className="text-2xl font-bold text-center text-gray-800">
             Hesap Oluştur
           </CardTitle>
@@ -108,27 +101,48 @@ function Register() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
 
 
-              {/* Ad Soyad Alanı */}
-              <FormField
-                control={form.control}
-                name="fullName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Ad Soyad</FormLabel>
-                    <div className="relative">
-                      <FormControl>
-                        <Input
-                          placeholder="Örn: Ahmet Yılmaz"
-                          className="pl-3 pr-10"
-                          {...field}
-                        />
-                      </FormControl>
-                      <User className="absolute right-3 top-2.5 text-gray-400 pointer-events-none" size={18} />
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {/* Ad Soyad Alanı (Grid) */}
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Adınız</FormLabel>
+                      <div className="relative">
+                        <FormControl>
+                          <Input
+                            className="pl-3 pr-10"
+                            {...field}
+                          />
+                        </FormControl>
+                        <User className="absolute right-3 top-2.5 text-gray-400 pointer-events-none" size={18} />
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Soyadınız</FormLabel>
+                      <div className="relative">
+                        <FormControl>
+                          <Input
+                            className="pl-3 pr-10"
+                            {...field}
+                          />
+                        </FormControl>
+                        <User className="absolute right-3 top-2.5 text-gray-400 pointer-events-none" size={18} />
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               {/* E-posta Alanı */}
               <FormField
@@ -140,7 +154,6 @@ function Register() {
                     <div className="relative">
                       <FormControl>
                         <Input
-                          placeholder="ornek@mail.com"
                           className="pl-3 pr-10"
                           {...field}
                         />
@@ -163,7 +176,6 @@ function Register() {
                       <FormControl>
                         <Input
                           type={showPassword ? "text" : "password"}
-                          placeholder="********"
                           className="pl-3 pr-10"
                           {...field}
                         />
@@ -193,7 +205,6 @@ function Register() {
                       <FormControl>
                         <Input
                           type={showPassword ? "text" : "password"}
-                          placeholder="********"
                           className="pl-3 pr-10"
                           {...field}
                         />

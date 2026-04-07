@@ -46,20 +46,12 @@ function VerifyOtpComponent() {
     setIsLoading(true)
 
     try {
-
       const result = await authService.verifyOtp(token, otp);
-
-      console.log("OTP Doğrulama Ham Cevabı:", result);
-
-      const responseData = (typeof result === "object" && result !== null && 'data' in result) ? (result as Record<string, unknown>).data : result;
 
       if (
         result === "error" ||
         result === "invalid_otp" ||
-        result === "invalid_token" ||
-        responseData === "error" ||
-        responseData === "invalid_otp" ||
-        responseData === "invalid_token"
+        result === "invalid_token"
       ) {
         throw new Error("Geçersiz veya süresi dolmuş kod/token.");
       }
