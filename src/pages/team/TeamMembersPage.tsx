@@ -69,7 +69,7 @@ export function TeamMembersPage() {
                 setTeam(null);
                 setMembers([]);
             }
-        } catch (error) {
+        } catch {
             setTeam(null);
             setMembers([]);
         } finally {

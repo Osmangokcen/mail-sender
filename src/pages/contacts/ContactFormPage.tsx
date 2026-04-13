@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Mail, Send, User, MessageSquare } from 'lucide-react';
+import { getErrorMessage } from '@/utils/errorHandler';
 
 const formSchema = z.object({
     name: z.string().min(2, 'Lütfen geçerli bir isim giriniz'),
@@ -37,12 +38,18 @@ export function ContactFormPage() {
     const onSubmit = async (data: FormValues) => {
         setIsSubmitting(true);
         try {
-            await contactService.submitContactForm(data);
+            await contactService.submitContactForm({
+                apiKey: import.meta.env.VITE_API_KEY,
+                name: data.name,
+                email: data.email,
+                category: data.category
+            });
             toast.success("Bilgilerinizi aldık, size otomatik bir yanıt e-postası gönderilecek.");
             reset();
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('API fetch failed:', error);
-            toast.error(error?.response?.data?.message || "Form gönderilirken bir hata oluştu. Lütfen tekrar deneyin.");
+            const errorMessage = getErrorMessage(error, "Form gönderilirken bir hata oluştu. Lütfen tekrar deneyin.");
+            toast.error(errorMessage);
         } finally {
             setIsSubmitting(false);
         }

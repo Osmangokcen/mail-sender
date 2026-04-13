@@ -1,5 +1,5 @@
 import { DataTable } from '@/components/data-table'
-import { type ColumnDef } from '@tanstack/react-table'
+import { type ColumnDef, type Row } from '@tanstack/react-table'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Trash2, Search, RefreshCw, ChevronDown } from 'lucide-react'
@@ -9,7 +9,7 @@ import { toast } from 'sonner'
 import { getErrorMessage } from "@/utils/errorHandler"
 import { ConfirmActionModal } from '@/pages/team/ConfirmActionModal'
 
-export const getColumns = (
+const getColumns = (
     onDelete: (id: number) => void,
     onResend: (id: number) => void,
     resendingId: number | null
@@ -111,8 +111,8 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-const renderHistoryDetails = ({ row }: { row: any }) => {
-    const history = row.original as MailLogResponse;
+const renderHistoryDetails = ({ row }: { row: Row<MailLogResponse> }) => {
+    const history = row.original;
     return (
         <div className="p-6 bg-slate-50 border-t border-slate-100 flex flex-col gap-6">
             <div>

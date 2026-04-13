@@ -14,7 +14,7 @@ import { useMemo, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/utils/errorHandler"
 import { ConfirmActionModal } from "@/pages/team/ConfirmActionModal"
-import { authService } from "@/services/authService"
+import { settingsService } from "@/services/settingsService"
 
 type TabType = "email" | "autoreply" | "settings" | "test";
 
@@ -278,7 +278,6 @@ export function TemplatesPage() {
 
         setIsTesting(true);
         try {
-            const me = await authService.getCurrentAccount();
 
             const template_params: Record<string, string> = { ...testVariables };
             if (finalToEmail) {
@@ -290,11 +289,14 @@ export function TemplatesPage() {
                 template_params["token"] = `test_sub_${randomId}`;
             }
 
+            // API Key'i doğrudan settingsService'den çekiyoruz
+            const apiKey = await settingsService.getApiKey();
+
             const response = await mailService.sendMailAselsend({
                 service_id: String(testMailConfigId),
                 template_id: String(selectedTemplate!.id),
-                user_id: String(me.publicKey || me.id),
-                private_key: me.privateKey ? String(me.privateKey) : undefined,
+                api_key: String(apiKey || ""),
+                to: finalToEmail,
                 template_params
             });
 

@@ -2,9 +2,9 @@
 import { useState, useMemo, useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { mailService } from "@/services/mailService"
-import { authService } from "@/services/authService"
 import { templateService } from "@/services/templateService"
 import { mailConfigService } from "@/services/mailConfigService"
+import { settingsService } from "@/services/settingsService"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -89,8 +89,9 @@ export function SendMailPage() {
 
         setIsSending(true)
         try {
-            const me = await authService.getCurrentAccount();
-            
+            // API Key'i doğrudan settingsService'den çekiyoruz
+            const apiKey = await settingsService.getApiKey();
+
             const template_params: Record<string, string> = { ...formData.variables };
             if (finalEmails.length > 0) {
                 template_params["email"] = finalEmails.join(",");
@@ -99,8 +100,8 @@ export function SendMailPage() {
             await mailService.sendMailAselsend({
                 service_id: String(formData.mailConfigId),
                 template_id: String(formData.templateId),
-                user_id: String(me.publicKey || me.id),
-                private_key: me.privateKey ? String(me.privateKey) : undefined,
+                api_key: String(apiKey || ""),
+                to: finalEmails.join(","),
                 template_params
             });
             toast.success("E-posta başarıyla sıraya alındı.")

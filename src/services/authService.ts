@@ -43,6 +43,7 @@ export interface AccountInfoResponse {
   email: string;
   role: string;
   is2faEnabled?: boolean;
+  apiKey?: string;
   publicKey?: string;
   privateKey?: string;
 }

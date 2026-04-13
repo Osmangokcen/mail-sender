@@ -61,7 +61,7 @@ export function MailConfigsPage() {
             toast.error("Lütfen başlık alanını doldurun.");
             return false;
         }
-        if (!form.host || !form.username || (!isEditMode && !form.password)) {
+        if (!form.host || !form.username || !form.password) {
             toast.error("Host, Kullanıcı Adı ve Şifre zorunludur.");
             return false;
         }
@@ -70,30 +70,42 @@ export function MailConfigsPage() {
 
     const handleAddService = async () => {
         if (!validateForm(addForm)) return;
+        setIsTesting(true);
         try {
+            toast.info("Bağlantı test ediliyor...");
+            await mailConfigService.testConnection(addForm);
+            
             await mailConfigService.addService(addForm);
             toast.success("Servis başarıyla eklendi.");
             setIsAddModalOpen(false);
             setAddForm({ ...emptyForm });
             refetch();
         } catch (err: unknown) {
-            const message = getErrorMessage(err, "Servis eklenemedi.");
+            const message = getErrorMessage(err, "İşlem başarısız.");
             toast.error(message);
+        } finally {
+            setIsTesting(false);
         }
     };
 
     const handleUpdateService = async () => {
         if (!selectedConfig?.id) return;
         if (!validateForm(editForm)) return;
+        setIsTesting(true);
         try {
+            toast.info("Bağlantı test ediliyor...");
+            await mailConfigService.testConnection(editForm);
+
             await mailConfigService.updateService(selectedConfig.id, editForm);
             toast.success("Servis başarıyla güncellendi.");
             setIsEditMode(false);
             refetch();
             setSelectedConfig({ ...selectedConfig, ...editForm } as MailConfigResponse);
         } catch (err: unknown) {
-            const message = getErrorMessage(err, "Servis güncellenemedi.");
+            const message = getErrorMessage(err, "İşlem başarısız.");
             toast.error(message);
+        } finally {
+            setIsTesting(false);
         }
     };
 
@@ -116,14 +128,14 @@ export function MailConfigsPage() {
         }
     };
 
-    const handleTestConnection = async () => {
-        if (!addForm.host || !addForm.username || !addForm.password) {
+    const handleTestConnection = async (form: MailConfigRequest) => {
+        if (!form.host || !form.username || !form.password) {
             toast.error("Test için Host, Kullanıcı Adı ve Şifre alanları doldurulmalıdır.");
             return;
         }
         setIsTesting(true);
         try {
-            const result = await mailConfigService.testConnection(addForm);
+            const result = await mailConfigService.testConnection(form);
             toast.success("Bağlantı başarılı: " + result);
         } catch (err: unknown) {
             const message = getErrorMessage(err, "Bağlantı testi başarısız.");
@@ -159,7 +171,7 @@ export function MailConfigsPage() {
                     <Input placeholder="ornek@gmail.com" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
                 </div>
                 <div className="grid gap-2">
-                    <Label>{isEdit ? "Yeni Şifre (Değişmeyecekse boş bırakın)" : "Şifre / Uygulama Anahtarı"} <span className="text-red-500">{!isEdit && "*"}</span></Label>
+                    <Label>Şifre / Uygulama Anahtarı <span className="text-red-500">*</span></Label>
                     <Input type="password" placeholder="••••••••" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
                 </div>
                 <div className="flex items-center gap-3">
@@ -214,7 +226,7 @@ export function MailConfigsPage() {
                         </DialogHeader>
                         {renderFormFields(addForm, setAddForm, false)}
                         <DialogFooter className="flex flex-col sm:flex-row justify-between gap-2 sm:gap-0 mt-2">
-                            <Button variant="outline" onClick={handleTestConnection} disabled={isTesting} className="gap-2 w-full sm:w-auto">
+                            <Button variant="outline" onClick={() => handleTestConnection(addForm)} disabled={isTesting} className="gap-2 w-full sm:w-auto">
                                 {isTesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />}
                                 Test Et
                             </Button>
@@ -287,6 +299,10 @@ export function MailConfigsPage() {
                                         <>
                                             <div className="hidden sm:block"></div>
                                             <div className="flex gap-2 w-full sm:w-auto">
+                                                <Button variant="outline" onClick={() => handleTestConnection(editForm)} disabled={isTesting} className="gap-2 w-full sm:w-auto">
+                                                    {isTesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />}
+                                                    Test Et
+                                                </Button>
                                                 <Button variant="outline" onClick={() => setIsEditMode(false)} className="gap-2 w-full sm:w-auto">
                                                     <X className="h-4 w-4" /> İptal
                                                 </Button>

@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { type AxiosRequestConfig } from 'axios';
 import Cookies from 'js-cookie';
 import qs from 'qs';
 
@@ -68,27 +68,27 @@ interface BackendResponse<T> {
 }
 
 export const apiClient = {
-    get: async <T>(url: string, config?: any): Promise<T> => {
+    get: async <T>(url: string, config?: AxiosRequestConfig): Promise<T> => {
         const response = await api.get<BackendResponse<T> | T>(url, config);
         const responseData = response.data as Record<string, unknown>;
         return (responseData && responseData.data !== undefined) ? responseData.data as T : response.data as T;
     },
-    post: async <T>(url: string, data?: any, config?: any): Promise<T> => {
+    post: async <T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
         const response = await api.post<BackendResponse<T> | T>(url, data, config);
         const responseData = response.data as Record<string, unknown>;
         return (responseData && responseData.data !== undefined) ? responseData.data as T : response.data as T;
     },
-    put: async <T>(url: string, data?: any, config?: any): Promise<T> => {
+    put: async <T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
         const response = await api.put<BackendResponse<T> | T>(url, data, config);
         const responseData = response.data as Record<string, unknown>;
         return (responseData && responseData.data !== undefined) ? responseData.data as T : response.data as T;
     },
-    patch: async <T>(url: string, data?: any, config?: any): Promise<T> => {
+    patch: async <T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
         const response = await api.patch<BackendResponse<T> | T>(url, data, config);
         const responseData = response.data as Record<string, unknown>;
         return (responseData && responseData.data !== undefined) ? responseData.data as T : response.data as T;
     },
-    delete: async <T>(url: string, config?: any): Promise<T> => {
+    delete: async <T>(url: string, config?: AxiosRequestConfig): Promise<T> => {
         const response = await api.delete<BackendResponse<T> | T>(url, config);
         const responseData = response.data as Record<string, unknown>;
         return (responseData && responseData.data !== undefined) ? responseData.data as T : response.data as T;

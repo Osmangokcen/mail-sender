@@ -1,5 +1,5 @@
 import { DataTable } from '@/components/data-table'
-import { type ColumnDef } from '@tanstack/react-table'
+import { type ColumnDef, type Row } from '@tanstack/react-table'
 import { Button } from '@/components/ui/button'
 import { RefreshCw, ChevronDown } from 'lucide-react'
 import { useState, useEffect, useCallback } from 'react'
@@ -16,7 +16,7 @@ import {
 
 
 
-export const columns: ColumnDef<EventLog>[] = [
+const columns: ColumnDef<EventLog>[] = [
     {
         accessorKey: "createdAt",
         header: "Oluşturulma",
@@ -58,8 +58,8 @@ export const columns: ColumnDef<EventLog>[] = [
     },
 ]
 
-const renderEventDetails = ({ row }: { row: any }) => {
-    const event = row.original as EventLog;
+const renderEventDetails = ({ row }: { row: Row<EventLog> }) => {
+    const event = row.original;
     return (
         <div className="p-6 bg-slate-50 border-t border-slate-100 flex gap-12">
             <div className="grid grid-cols-[120px_1fr] gap-x-4 gap-y-3 text-sm flex-1">

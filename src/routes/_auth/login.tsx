@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card"
 import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
+import { type AxiosError } from 'axios'
 import { authService } from "@/services/authService";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/utils/errorHandler";
@@ -43,7 +44,7 @@ function LoginPage() {
     try {
       const response = await authService.login({ email, password });
 
-      let finalToken = response.token;
+      const finalToken = response.token;
 
       if (typeof finalToken !== 'string' || finalToken.trim() === '') {
         console.error("KRİTİK HATA: Sunucudan alınan token geçersiz veya undefined! (Gelen Yanıt:", response, ")");
@@ -87,7 +88,7 @@ function LoginPage() {
       let errorMessage = getErrorMessage(error, "Kullanıcı adı veya şifre hatalı.", false);
       
       // Gelen metinde hesabın onaysız olduğuna dair anahtar kelimeler varsa daha net bir Türkçeye çevir
-      const errStr = (errorMessage + JSON.stringify((error as any)?.response?.data || {})).toLowerCase();
+      const errStr = (errorMessage + JSON.stringify((error as AxiosError)?.response?.data || {})).toLowerCase();
       
       if (
         errStr.includes("disabled") || 

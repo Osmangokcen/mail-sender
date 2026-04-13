@@ -30,6 +30,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         if (token && username) {
             const nameParts = username.split(' ');
+            // eslint-disable-next-line
             setUser({
                 firstName: nameParts[0] || '',
                 lastName: nameParts.slice(1).join(' ') || ''

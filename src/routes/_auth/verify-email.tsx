@@ -28,6 +28,7 @@ function VerifyEmailPage() {
 
   useEffect(() => {
     if (!code) {
+      // eslint-disable-next-line
       setStatus('error')
       setMessage('Doğrulama kodu (token) bulunamadı.')
       return

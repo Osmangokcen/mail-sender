@@ -6,25 +6,29 @@ import { toast } from 'sonner';
 import { settingsService } from '@/services/settingsService';
 import { authService } from '@/services/authService';
 import { RefreshCw, CheckCircle2, ShieldAlert, Eye, EyeOff } from 'lucide-react';
+import { ConfirmActionModal } from '@/pages/team/ConfirmActionModal';
 
 export function SecuritySettings() {
     const [is2FABeingToggled, setIs2FABeingToggled] = useState(false);
     const [is2FAEnabled, setIs2FAEnabled] = useState(false);
 
-    const [publicKey, setPublicKey] = useState('');
-    const [privateKey, setPrivateKey] = useState('');
+    const [apiKey, setApiKey] = useState('');
     const [isKeysLoading, setIsKeysLoading] = useState(true);
     const [isRefreshingKeys, setIsRefreshingKeys] = useState(false);
-    const [showPrivateKey, setShowPrivateKey] = useState(false);
+    const [showApiKey, setShowApiKey] = useState(false);
+    const [isKeyRefreshModalOpen, setIsKeyRefreshModalOpen] = useState(false);
 
     useEffect(() => {
         const fetchSecurityData = async () => {
             setIsKeysLoading(true);
             try {
+                // 2FA durumunu authService'den alıyoruz
                 const account = await authService.getCurrentAccount();
                 setIs2FAEnabled(account.is2faEnabled || false);
-                setPublicKey(account.publicKey || '');
-                setPrivateKey(account.privateKey || '');
+                
+                // API Key'i doğrudan settingsService'den alıyoruz
+                const key = await settingsService.getApiKey();
+                setApiKey(key || '');
             } catch (error) {
                 console.error("Güvenlik bilgileri çekilemedi:", error);
             } finally {
@@ -53,17 +57,22 @@ export function SecuritySettings() {
     const handleRefreshKeys = async () => {
         setIsRefreshingKeys(true);
         try {
-            const account = await authService.refreshKeys();
-            setPublicKey(account.publicKey || '');
-            setPrivateKey(account.privateKey || '');
-            setShowPrivateKey(false);
-            toast.success("API Anahtarları başarıyla yenilendi.");
+            const newKey = await settingsService.generateApiKey();
+            setApiKey(newKey || '');
+            setShowApiKey(false);
+            setIsKeyRefreshModalOpen(false);
+            toast.success("API Anahtarı başarıyla yenilendi.");
         } catch (error) {
-            console.error("Anahtarlar yenilenirken hata:", error);
-            toast.error("API Anahtarları yenilenirken bir hata oluştu.");
+            console.error("Anahtar yenilenirken hata:", error);
+            toast.error("API Anahtarı yenilenirken bir hata oluştu.");
         } finally {
             setIsRefreshingKeys(false);
         }
+    };
+
+    const handleCopyKey = () => {
+        navigator.clipboard.writeText(apiKey);
+        toast.success("API Anahtarı panoya kopyalandı.");
     };
 
     return (
@@ -109,63 +118,72 @@ export function SecuritySettings() {
             </div>
 
             <div>
-                <h2 className="text-xl font-bold text-slate-900 tracking-tight">API Anahtarları</h2>
-
+                <h2 className="text-xl font-bold text-slate-900 tracking-tight">API Erişimi</h2>
+                <p className="text-sm text-slate-500 mt-2 mb-6">
+                    Web sitenize gömeceğiniz formlarda veya dış sistemlerle yapacağınız entegrasyonlarda bu anahtarı kullanmalısınız.
+                </p>
 
                 <div className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="publicKey" className="text-slate-600 font-medium">Public Key</Label>
-                        <Input
-                            id="publicKey"
-                            type="text"
-                            readOnly
-                            value={isKeysLoading ? "Yükleniyor..." : publicKey || ""}
-                            className="bg-white font-mono text-sm max-w-2xl"
-                        />
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="privateKey" className="text-slate-600 font-medium">Private Key</Label>
+                        <Label htmlFor="apiKey" className="text-slate-600 font-medium">API Key</Label>
                         <div className="flex gap-2 max-w-2xl">
                             <div className="relative flex-1">
                                 <Input
-                                    id="privateKey"
-                                    type={showPrivateKey ? "text" : "password"}
+                                    id="apiKey"
+                                    type={showApiKey ? "text" : "password"}
                                     readOnly
-                                    value={isKeysLoading ? "Yükleniyor..." : privateKey || ""}
+                                    value={isKeysLoading ? "Yükleniyor..." : apiKey || ""}
                                     className="bg-white font-mono text-sm pr-10"
                                 />
                                 <button
                                     type="button"
-                                    onClick={() => setShowPrivateKey(!showPrivateKey)}
+                                    onClick={() => setShowApiKey(!showApiKey)}
                                     className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none"
                                 >
-                                    {showPrivateKey ? (
+                                    {showApiKey ? (
                                         <EyeOff className="h-4 w-4" />
                                     ) : (
                                         <Eye className="h-4 w-4" />
                                     )}
                                 </button>
                             </div>
+                            <Button variant="outline" onClick={handleCopyKey} disabled={isKeysLoading || !apiKey}>
+                                Kopyala
+                            </Button>
                         </div>
                     </div>
 
                     <div className="pt-2">
                         <Button
-                            onClick={handleRefreshKeys}
+                            onClick={() => setIsKeyRefreshModalOpen(true)}
                             disabled={isRefreshingKeys || isKeysLoading}
                             variant="default"
                             className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
                         >
                             <RefreshCw className={`mr-2 h-4 w-4 ${isRefreshingKeys ? "animate-spin" : ""}`} />
-                            Yeni Key Üret
+                            API Key'i Yenile
                         </Button>
-                        <p className="mt-2 text-xs text-slate-500 max-w-2xl">
-                            Anahtarları yenilediğinizde (Refresh Keys), projelerinizdeki eski anahtarla yapılan tüm istekler geçersiz sayılacak ve kodlarınızda yeni anahtarları kullanmanız gerekecektir.
+                        <p className="mt-4 text-xs text-slate-500 max-w-2xl bg-amber-50 p-3 rounded-lg border border-amber-100 flex items-start gap-2">
+                            <ShieldAlert className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+                            <span>
+                                <strong>DİKKAT:</strong> API Key'inizi yenilediğinizde, eski anahtarla yapılan tüm entegrasyonlar (web sitenizdeki formlar vb.) anında çalışmayı durduracaktır. Yeni anahtarı kullandığınız tüm yerlerde güncellemeniz gerekir.
+                            </span>
                         </p>
                     </div>
                 </div>
             </div>
+
+            <ConfirmActionModal
+                isOpen={isKeyRefreshModalOpen}
+                onClose={() => !isRefreshingKeys && setIsKeyRefreshModalOpen(false)}
+                onConfirm={handleRefreshKeys}
+                title="API Key'i Yenile"
+                description="API Key'inizi yenilemek üzeresiniz. Bu işlem geri alınamaz ve mevcut tüm API entegrasyonlarınızı etkiler. Devam etmek istiyor musunuz?"
+                confirmText="Evet, Yenile"
+                cancelText="İptal"
+                isDestructive={true}
+                isLoading={isRefreshingKeys}
+            />
         </div>
     );
 }

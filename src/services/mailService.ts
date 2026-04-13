@@ -52,8 +52,8 @@ export interface GetEventsParams {
 export interface AselsendRequest {
     service_id: string;
     template_id: string;
-    user_id: string;
-    private_key?: string;
+    api_key: string;
+    to?: string;
     template_params?: Record<string, string>;
     type?: string;
 }

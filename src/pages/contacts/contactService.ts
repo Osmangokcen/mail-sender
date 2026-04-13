@@ -11,6 +11,7 @@ export interface ContactResponse {
 }
 
 export interface ContactSubmitRequest {
+    apiKey: string;
     name: string;
     email: string;
     category: string;

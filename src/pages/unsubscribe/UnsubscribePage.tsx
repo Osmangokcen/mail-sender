@@ -57,7 +57,7 @@ export function UnsubscribePage() {
             await suppressionService.addSuppression(email, templateId, selectedReason, token);
             setIsSuccess(true);
             toast.success("Abonelikten başarıyla ayrıldınız.");
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error(err);
             const errorMessage = getErrorMessage(err, "İşlem sırasında bir hata oluştu. Lütfen daha sonra tekrar deneyin.");
             setError(errorMessage);
