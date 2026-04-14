@@ -14,6 +14,8 @@ import { Route as ContactFormRouteImport } from './routes/contact-form'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminLayoutRouteImport } from './routes/admin/_layout'
 import { Route as AuthVerifyOtpRouteImport } from './routes/_auth/verify-otp'
 import { Route as AuthVerifyEmailRouteImport } from './routes/_auth/verify-email'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
@@ -31,6 +33,9 @@ import { Route as AppMailConfigsRouteImport } from './routes/_app/mail-configs'
 import { Route as AppEventsRouteImport } from './routes/_app/events'
 import { Route as AppEmailHistoryRouteImport } from './routes/_app/email-history'
 import { Route as AppContactsRouteImport } from './routes/_app/contacts'
+import { Route as AdminLayoutUsersRouteImport } from './routes/admin/_layout/users'
+import { Route as AdminLayoutSecurityRouteImport } from './routes/admin/_layout/security'
+import { Route as AdminLayoutDashboardRouteImport } from './routes/admin/_layout/dashboard'
 
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
@@ -53,6 +58,16 @@ const AppRoute = AppRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLayoutRoute = AdminLayoutRouteImport.update({
+  id: '/admin/_layout',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthVerifyOtpRoute = AuthVerifyOtpRouteImport.update({
@@ -140,6 +155,21 @@ const AppContactsRoute = AppContactsRouteImport.update({
   path: '/contacts',
   getParentRoute: () => AppRoute,
 } as any)
+const AdminLayoutUsersRoute = AdminLayoutUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminLayoutRoute,
+} as any)
+const AdminLayoutSecurityRoute = AdminLayoutSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => AdminLayoutRoute,
+} as any)
+const AdminLayoutDashboardRoute = AdminLayoutDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AdminLayoutRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -162,6 +192,11 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof AuthResetPasswordRoute
   '/verify-email': typeof AuthVerifyEmailRoute
   '/verify-otp': typeof AuthVerifyOtpRoute
+  '/admin': typeof AdminLayoutRouteWithChildren
+  '/admin/': typeof AdminIndexRoute
+  '/admin/dashboard': typeof AdminLayoutDashboardRoute
+  '/admin/security': typeof AdminLayoutSecurityRoute
+  '/admin/users': typeof AdminLayoutUsersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -184,6 +219,10 @@ export interface FileRoutesByTo {
   '/reset-password': typeof AuthResetPasswordRoute
   '/verify-email': typeof AuthVerifyEmailRoute
   '/verify-otp': typeof AuthVerifyOtpRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/dashboard': typeof AdminLayoutDashboardRoute
+  '/admin/security': typeof AdminLayoutSecurityRoute
+  '/admin/users': typeof AdminLayoutUsersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -209,6 +248,11 @@ export interface FileRoutesById {
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/verify-email': typeof AuthVerifyEmailRoute
   '/_auth/verify-otp': typeof AuthVerifyOtpRoute
+  '/admin/_layout': typeof AdminLayoutRouteWithChildren
+  '/admin/': typeof AdminIndexRoute
+  '/admin/_layout/dashboard': typeof AdminLayoutDashboardRoute
+  '/admin/_layout/security': typeof AdminLayoutSecurityRoute
+  '/admin/_layout/users': typeof AdminLayoutUsersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -233,6 +277,11 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/verify-email'
     | '/verify-otp'
+    | '/admin'
+    | '/admin/'
+    | '/admin/dashboard'
+    | '/admin/security'
+    | '/admin/users'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -255,6 +304,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/verify-email'
     | '/verify-otp'
+    | '/admin'
+    | '/admin/dashboard'
+    | '/admin/security'
+    | '/admin/users'
   id:
     | '__root__'
     | '/'
@@ -279,6 +332,11 @@ export interface FileRouteTypes {
     | '/_auth/reset-password'
     | '/_auth/verify-email'
     | '/_auth/verify-otp'
+    | '/admin/_layout'
+    | '/admin/'
+    | '/admin/_layout/dashboard'
+    | '/admin/_layout/security'
+    | '/admin/_layout/users'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -287,6 +345,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   ContactFormRoute: typeof ContactFormRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  AdminLayoutRoute: typeof AdminLayoutRouteWithChildren
+  AdminIndexRoute: typeof AdminIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -324,6 +384,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/_layout': {
+      id: '/admin/_layout'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminLayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth/verify-otp': {
@@ -445,6 +519,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppContactsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/admin/_layout/users': {
+      id: '/admin/_layout/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminLayoutUsersRouteImport
+      parentRoute: typeof AdminLayoutRoute
+    }
+    '/admin/_layout/security': {
+      id: '/admin/_layout/security'
+      path: '/security'
+      fullPath: '/admin/security'
+      preLoaderRoute: typeof AdminLayoutSecurityRouteImport
+      parentRoute: typeof AdminLayoutRoute
+    }
+    '/admin/_layout/dashboard': {
+      id: '/admin/_layout/dashboard'
+      path: '/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminLayoutDashboardRouteImport
+      parentRoute: typeof AdminLayoutRoute
+    }
   }
 }
 
@@ -498,12 +593,30 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
+interface AdminLayoutRouteChildren {
+  AdminLayoutDashboardRoute: typeof AdminLayoutDashboardRoute
+  AdminLayoutSecurityRoute: typeof AdminLayoutSecurityRoute
+  AdminLayoutUsersRoute: typeof AdminLayoutUsersRoute
+}
+
+const AdminLayoutRouteChildren: AdminLayoutRouteChildren = {
+  AdminLayoutDashboardRoute: AdminLayoutDashboardRoute,
+  AdminLayoutSecurityRoute: AdminLayoutSecurityRoute,
+  AdminLayoutUsersRoute: AdminLayoutUsersRoute,
+}
+
+const AdminLayoutRouteWithChildren = AdminLayoutRoute._addFileChildren(
+  AdminLayoutRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   ContactFormRoute: ContactFormRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  AdminLayoutRoute: AdminLayoutRouteWithChildren,
+  AdminIndexRoute: AdminIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

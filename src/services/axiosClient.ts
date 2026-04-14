@@ -18,13 +18,17 @@ export const api = axios.create({
 // 2. REQUEST INTERCEPTOR
 api.interceptors.request.use(
     (config) => {
-        const token = Cookies.get('token');
+        const adminToken = Cookies.get('admin_token');
+        const userToken = Cookies.get('token');
+        const token = adminToken || userToken;
         const hasAuthHeader = config.headers && (config.headers.Authorization || config.headers.authorization);
 
         if (!hasAuthHeader && token) {
             const cleanToken = token.replace(/^["']|["']$/g, '').trim();
 
-            if (config.url !== '/auth/login' && config.url !== '/auth/register') {
+            const isAuthEndpoint = config.url === '/auth/login' || config.url === '/auth/register' || config.url === '/admin' || config.url === '/admin/login';
+            
+            if (!isAuthEndpoint) {
                 if (typeof config.headers.set === 'function') {
                     config.headers.set('Authorization', `Bearer ${cleanToken}`);
                 } else {
@@ -46,10 +50,15 @@ api.interceptors.response.use(
         console.error("Response Error:", error.response?.status, error.config?.url, error.response?.data);
         if (error.response && error.response.status === 401) {
             const url = error.config?.url || '';
+            const isAdminPage = window.location.pathname.startsWith('/admin');
+            const isLoginRequest = error.config?.url === '/admin' || error.config?.url === '/admin/login';
             const isSettingsEndpoint = url.includes('/settings/api-key') || url.includes('/auth/me');
             const isSettingsPage = window.location.pathname.startsWith('/settings');
 
-            if (window.location.pathname !== '/login' && !isSettingsEndpoint && !isSettingsPage) {
+            if (isAdminPage && !isLoginRequest) {
+                Cookies.remove('admin_token');
+                window.location.href = '/admin';
+            } else if (!isAdminPage && window.location.pathname !== '/login' && !isSettingsEndpoint && !isSettingsPage) {
                 Cookies.remove('token');
                 Cookies.remove('accountId');
                 Cookies.remove('username');

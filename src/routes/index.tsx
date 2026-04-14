@@ -20,6 +20,12 @@ function LandingPage() {
         </div>
         <div className="flex items-center gap-6">
           <Link
+            to="/admin"
+            className="text-sm font-semibold text-slate-500 hover:text-primary transition-colors"
+          >
+            Admin Paneli
+          </Link>
+          <Link
             to="/login"
             className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors"
           >
