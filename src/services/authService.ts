@@ -20,6 +20,12 @@ export interface RegisterPayload {
 export interface LoginPayload {
   email: string;
   password: string;
+  rememberMe?: boolean;
+}
+
+export interface PasswordChangePayload {
+  oldPassword: string;
+  newPassword: string;
 }
 
 export interface RegisterResponse {
@@ -27,25 +33,23 @@ export interface RegisterResponse {
   email: string;
 }
 
+/** Swagger: LoginResponse → { token, user: { name, role } } */
 export interface LoginResponse {
   token: string;
   user: {
-    firstName: string;
-    lastName: string;
+    name: string;
     role: string;
   };
 }
 
+/** Swagger: AccountResponse → { id (string), firstName, lastName, email, notificationEmail, role } */
 export interface AccountInfoResponse {
-  id: number;
+  id: string;
   firstName: string;
   lastName: string;
   email: string;
+  notificationEmail?: string;
   role: string;
-  is2faEnabled?: boolean;
-  apiKey?: string;
-  publicKey?: string;
-  privateKey?: string;
 }
 
 export const authService = {
@@ -57,7 +61,6 @@ export const authService = {
       email: payload.email,
       password: payload.password
     };
-
     return await apiClient.post<RegisterResponse>("/auth/register", { data: backendPayload });
   },
 
@@ -68,38 +71,48 @@ export const authService = {
 
   /** 3. Geçerli Oturumu ve Hesabı Getir (Me) */
   getCurrentAccount: async (token?: string): Promise<AccountInfoResponse> => {
-    const activeToken = (token || Cookies.get('token') || '').replace(/^["']|["']$/g, '').trim();
+    const activeToken = (token || Cookies.get('token') || '').replace(/^[\"']|[\"']$/g, '').trim();
     const config = activeToken ? { headers: { Authorization: `Bearer ${activeToken}` } } : {};
     return await apiClient.get<AccountInfoResponse>("/auth/me", config);
   },
 
-  /** 4. Şifreleme (API) Anahtarlarını Yenile */
-  refreshKeys: async (): Promise<AccountInfoResponse> => {
-    return await apiClient.post<AccountInfoResponse>("/accounts/keys");
-  },
-
-  /** 5. Şifremi Unuttum E-postası Talebi */
+  /** 4. Şifremi Unuttum E-postası Talebi */
   forgotPassword: async (payload: ForgotPasswordPayload): Promise<void> => {
     await apiClient.post("/auth/forgot-password", null, {
       params: { email: payload.email }
     });
   },
 
-  /** 6. Şifreyi Sıfırla (Güncelle) */
+  /** 5. Şifreyi Sıfırla (Güncelle) */
   resetPassword: async (payload: ResetPasswordPayload): Promise<void> => {
     const backendPayload = { token: payload.token, newPassword: payload.password };
     await apiClient.post("/auth/reset-password", { data: backendPayload });
   },
 
-  /** 7. E-Posta Kaydını Doğrula */
+  /** 6. E-Posta Kaydını Doğrula */
   verifyEmail: async (code: string): Promise<string> => {
     return await apiClient.get<string>("/auth/verify", { params: { code } });
   },
 
-  /** 8. OTP (İki Aşamalı) Doğrulama Kodu Onayı */
+  /** 7. OTP (İki Aşamalı) Doğrulama Kodu Onayı */
   verifyOtp: async (token: string, code: string): Promise<string> => {
     return await apiClient.post<string>("/auth/verify-otp", {
       data: { token, otp: code }
     });
+  },
+
+  /** 8. Profil Bilgilerini (Ad/Soyad) Güncelle — PUT /auth/profile */
+  updateProfile: async (firstName: string, lastName: string): Promise<string> => {
+    return await apiClient.put<string>("/auth/profile", { data: { firstName, lastName } });
+  },
+
+  /** 9. Şifre Değiştir — PUT /auth/change-password */
+  changePassword: async (payload: PasswordChangePayload): Promise<string> => {
+    return await apiClient.put<string>("/auth/change-password", { data: payload });
+  },
+
+  /** 10. İki Aşamalı Doğrulamayı Aç/Kapat — PUT /auth/2fa */
+  toggle2FA: async (enabled: boolean): Promise<string> => {
+    return await apiClient.put<string>("/auth/2fa", { data: enabled });
   }
 };

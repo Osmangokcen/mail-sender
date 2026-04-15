@@ -14,7 +14,7 @@ import { useMemo, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/utils/errorHandler"
 import { ConfirmActionModal } from "@/pages/team/ConfirmActionModal"
-import { settingsService } from "@/services/settingsService"
+
 
 type TabType = "email" | "autoreply" | "settings" | "test";
 
@@ -289,8 +289,8 @@ export function TemplatesPage() {
                 template_params["token"] = `test_sub_${randomId}`;
             }
 
-            // API Key'i doğrudan settingsService'den çekiyoruz
-            const apiKey = await settingsService.getApiKey();
+            // API Key'i env değişkeninden oku
+            const apiKey = import.meta.env.VITE_API_KEY as string;
 
             const response = await mailService.sendMailAselsend({
                 service_id: String(testMailConfigId),
@@ -300,13 +300,16 @@ export function TemplatesPage() {
                 template_params
             });
 
-            // response artık doğrudan açılmış veri (message ve status'u içeriyor)
-            const isSuppressed = response.status === "SUPPRESSED";
+            // DispatchSummary: { total, success, suppressed, failed, status, suppressedEmails }
+            const isSuppressed = response.status === "SUPPRESSED" || response.suppressed > 0;
+            const resultMsg = isSuppressed
+                ? `Bu e-posta adresi engelleme listesinde. (Engellenen: ${response.suppressedEmails?.join(", ") || "-"})`
+                : `Gönderim tamamlandı. Başarılı: ${response.success}/${response.total}`;
             setTestStatus(isSuppressed ? "warning" : "success");
-            setTestResult(response.message || "İşlem tamamlandı.");
+            setTestResult(resultMsg);
 
             if (isSuppressed) {
-                toast.warning(response.message || "Bu e-posta adresi engelleme listesinde.", {
+                toast.warning(resultMsg, {
                     duration: 5000
                 });
             } else {

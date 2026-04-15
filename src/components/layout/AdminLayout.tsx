@@ -4,8 +4,7 @@ import {
     LayoutDashboard,
     Users,
     Settings,
-    LogOut,
-    Shield
+    LogOut
 } from 'lucide-react';
 import Cookies from 'js-cookie';
 
@@ -35,7 +34,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     const confirmLogout = () => {
         setIsLogoutModalOpen(false);
         Cookies.remove('admin_token');
-        navigate({ to: '/admin' });
+        navigate({ to: '/' }); // Giriş ekranına değil, ana sayfaya atar
     };
 
     const cancelLogout = () => {
@@ -53,7 +52,6 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
                 <div className="flex flex-1 items-center justify-end px-6 text-sm font-medium text-slate-600">
                     <div className="flex items-center gap-4 ml-auto">
-                        <Link to="/" className="cursor-pointer hover:text-primary transition-colors">Ana Uygulama</Link>
                         <span onClick={handleLogout} className="cursor-pointer text-red-500 hover:text-red-600 transition-colors">Admin Çıkış</span>
                     </div>
                 </div>

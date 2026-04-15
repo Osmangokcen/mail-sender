@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, Link } from '@tanstack/react-router';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { adminService } from '@/services/adminService';
-import Cookies from 'js-cookie';
+
 
 export function AdminLoginPage() {
     const navigate = useNavigate();
@@ -24,7 +24,7 @@ export function AdminLoginPage() {
         try {
             const response = await adminService.login({ email, password });
             if (response.token) {
-                Cookies.set('admin_token', response.token, { expires: 1 });
+                // Not: Çerez kaydı artık adminService.login içinde yapılıyor.
                 navigate({ to: '/admin/dashboard' });
             } else {
                 setError('Geçersiz yanıt formatı.');
@@ -42,7 +42,9 @@ export function AdminLoginPage() {
             <Card className="w-full max-w-md shadow-lg border-t-4 border-t-primary">
                 <CardHeader className="space-y-1 text-center">
                     <div className="flex justify-center mb-4">
-                        <img src="/logo.png" alt="Aselsis Logo" className="h-16 w-16 object-contain" />
+                        <Link to="/" className="transition-opacity hover:opacity-80">
+                            <img src="/logo.png" alt="Aselsis Logo" className="h-16 w-16 object-contain" />
+                        </Link>
                     </div>
                     <CardTitle className="text-2xl font-bold tracking-tight">Admin Girişi</CardTitle>
                     <CardDescription>

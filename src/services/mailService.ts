@@ -8,19 +8,21 @@ export interface MailLogResponse {
     templateName: string;
     receiverEmail: string;
     errorMessage?: string;
+    serviceType?: string;  // Swagger'da var: enum SMTP
+    subject?: string;      // Swagger'da var
 }
 
 export interface EventLog {
-    id: number;
+    id: string;            // Swagger'da string (UUID)
     createdAt: string;
     apiEndpoint: string;
     statusCode: number;
     responseMessage: string;
+    referrerUrl?: string;  // Swagger'da var
 }
 
 export interface PageMailLogResponse {
     data?: MailLogResponse[];
-    content?: MailLogResponse[];
     totalPages: number;
     totalElements: number;
     pageSize: number;
@@ -29,7 +31,6 @@ export interface PageMailLogResponse {
 
 export interface PageEventLogResponse {
     data?: EventLog[];
-    content?: EventLog[];
     totalPages: number;
     totalElements: number;
     pageSize: number;
@@ -45,6 +46,7 @@ export interface GetHistoryParams {
 }
 
 export interface GetEventsParams {
+    onlyErrors?: boolean;  // Swagger'da var
     page?: number;
     size?: number;
 }
@@ -55,17 +57,30 @@ export interface AselsendRequest {
     api_key: string;
     to?: string;
     template_params?: Record<string, string>;
+    host?: string;
+    port?: number;
+    username?: string;
+    password?: string;
+    use_ssl?: boolean;
+    use_auth?: boolean;
     type?: string;
 }
 
-export interface AselsendDispatchResponse {
+export interface DispatchSummary {
     total: number;
     success: number;
     suppressed: number;
     failed: number;
     status: string;
-    message: string;
     suppressedEmails?: string[];
+}
+
+export interface DemoMailRequest {
+    to: string;
+    subject: string;
+    body: string;
+    templateId?: string;
+    variables?: Record<string, unknown>;
 }
 
 export const mailService = {
@@ -73,8 +88,8 @@ export const mailService = {
     getHistory: async (params?: GetHistoryParams): Promise<PageMailLogResponse> => {
         return await apiClient.get<PageMailLogResponse>("/history", {
             params: {
-                page: params?.page || 0,
-                size: params?.size || 10,
+                page: params?.page ?? 0,
+                size: params?.size ?? 10,
                 status: params?.status,
                 serviceName: params?.serviceName,
                 templateName: params?.templateName
@@ -86,15 +101,16 @@ export const mailService = {
     getEvents: async (params?: GetEventsParams): Promise<PageEventLogResponse> => {
         return await apiClient.get<PageEventLogResponse>("/events", {
             params: {
-                page: params?.page || 0,
-                size: params?.size || 10
+                page: params?.page ?? 0,
+                size: params?.size ?? 10,
+                onlyErrors: params?.onlyErrors
             }
         });
     },
 
-    /** 3. Belirtilen Şablona Göre Otomatik E-Posta Gönder */
-    sendMailAselsend: async (request: AselsendRequest): Promise<AselsendDispatchResponse> => {
-        return await apiClient.post<AselsendDispatchResponse>("/aselsends/dispatches", { data: request });
+    /** 3. Belirtilen Şablona Göre Otomatik E-Posta Gönder (EmailJS tarzı) */
+    sendMailAselsend: async (request: AselsendRequest): Promise<DispatchSummary> => {
+        return await apiClient.post<DispatchSummary>("/aselsends/dispatches", { data: request });
     },
 
     /** 4. Geçmişteki Spesifik Bir Gönderim Kaydını Sil */
@@ -105,5 +121,10 @@ export const mailService = {
     /** 5. Başarısız Olan (veya Eski) Bir E-Postayı Tekrar Gönder */
     resendMail: async (id: number): Promise<void> => {
         await apiClient.post(`/history/${id}/resend`);
+    },
+
+    /** 6. Demo/Test E-Postası Gönder — POST /emails/demo-dispatches */
+    sendDemoMail: async (request: DemoMailRequest): Promise<string> => {
+        return await apiClient.post<string>("/emails/demo-dispatches", { data: request });
     }
 };

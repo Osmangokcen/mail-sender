@@ -5,26 +5,26 @@ export interface ProfileUpdateRequest {
     lastName: string;
 }
 
+export interface PasswordChangeRequest {
+    oldPassword: string;
+    newPassword: string;
+}
+
 export const settingsService = {
-    /** 1. Profil Bilgilerini (Ad/Soyad) Güncelle */
+    /** 1. Profil Bilgilerini (Ad/Soyad) Güncelle — PUT /settings/profile */
     updateProfile: async (data: ProfileUpdateRequest): Promise<string> => {
-        return await apiClient.put<string>("/auth/profile", { data });
+        return await apiClient.put<string>("/settings/profile", { data });
     },
 
-    /** 2. İki Aşamalı Doğrulamayı (2FA) Aç veya Kapat */
+    /** 2. Şifre Değiştir — PUT /settings/password */
+    changePassword: async (data: PasswordChangeRequest): Promise<string> => {
+        return await apiClient.put<string>("/settings/password", { data });
+    },
+
+    /** 3. İki Aşamalı Doğrulamayı (2FA) Aç veya Kapat — POST /settings/2fa?enabled= */
     toggle2FA: async (enabled: boolean): Promise<string> => {
         return await apiClient.post<string>("/settings/2fa", null, {
             params: { enabled }
         });
-    },
-
-    /** 3. Yeni Bir API Anahtarı (Key) Üret */
-    generateApiKey: async (): Promise<string> => {
-        return await apiClient.post<string>("/settings/api-key");
-    },
-
-    /** 4. Mevcut API Anahtarını Getir */
-    getApiKey: async (): Promise<string> => {
-        return await apiClient.get<string>("/settings/api-key");
     }
 };

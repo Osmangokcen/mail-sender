@@ -43,7 +43,11 @@ export function SupportFormPage() {
             throw new Error(`'${SUPPORT_TEMPLATE_NAME}' isimli şablon bulunamadı. Lütfen şablon isminin doğru olduğundan emin olun.`);
         }
 
-        return { serviceId, templateId: targetTemplate.id };
+        return {
+            serviceId,
+            templateId: targetTemplate.id,
+            templateToEmail: targetTemplate.toEmail // Şablondaki alıcıyı (Admin) alıyoruz
+        };
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -57,16 +61,18 @@ export function SupportFormPage() {
         setIsSubmitting(true);
         try {
             // Yapılandırmayı dinamik olarak çözer
-            const { serviceId, templateId } = await lookupConfiguration();
+            const { serviceId, templateId, templateToEmail } = await lookupConfiguration();
 
             await mailService.sendMailAselsend({
                 service_id: serviceId,
                 template_id: templateId,
                 api_key: import.meta.env.VITE_API_KEY,
+                // ÖNCELİK: Şablondaki Admin maili. Yoksa formu dolduranın maili (hata almamak için)
+                to: templateToEmail || formData.email,
                 type: 'SUPPORT',
                 template_params: {
                     name: formData.name,
-                    email: formData.email, // Geri 'email' yaptık
+                    email: formData.email,
                     phone: formData.phone || "Belirtilmedi",
                     reason: formData.reason
                 }

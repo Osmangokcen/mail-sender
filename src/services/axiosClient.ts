@@ -5,7 +5,7 @@ import qs from 'qs';
 export const api = axios.create({
     baseURL: 'https://shaunna-gainful-kimberely.ngrok-free.dev/api/v1',
     timeout: 30000,
-    withCredentials: true,
+    withCredentials: false, // Header (Bearer) kullandığımız için çerez gönderimini kapatıyoruz (403 önleyici)
     headers: {
         'Content-Type': 'application/json',
         'ngrok-skip-browser-warning': 'true'
@@ -20,20 +20,18 @@ api.interceptors.request.use(
     (config) => {
         const adminToken = Cookies.get('admin_token');
         const userToken = Cookies.get('token');
-        const token = adminToken || userToken;
+        
+        // URL bazlı token seçimi
+        const isAdminRequest = config.url?.includes('/admin');
+        const token = isAdminRequest ? (adminToken || userToken) : (userToken || adminToken);
         const hasAuthHeader = config.headers && (config.headers.Authorization || config.headers.authorization);
 
         if (!hasAuthHeader && token) {
             const cleanToken = token.replace(/^["']|["']$/g, '').trim();
-
-            const isAuthEndpoint = config.url === '/auth/login' || config.url === '/auth/register' || config.url === '/admin' || config.url === '/admin/login';
+            const isAuthEndpoint = config.url?.includes('/auth/login') || config.url?.includes('/auth/register') || config.url?.includes('/admin/login');
             
             if (!isAuthEndpoint) {
-                if (typeof config.headers.set === 'function') {
-                    config.headers.set('Authorization', `Bearer ${cleanToken}`);
-                } else {
-                    config.headers.Authorization = `Bearer ${cleanToken}`;
-                }
+                config.headers.set('Authorization', `Bearer ${cleanToken}`);
             }
         }
         return config;
@@ -43,25 +41,23 @@ api.interceptors.request.use(
 
 // 3. RESPONSE INTERCEPTOR 
 api.interceptors.response.use(
-    (response) => {
-        return response;
-    },
+    (response) => response,
     (error) => {
-        console.error("Response Error:", error.response?.status, error.config?.url, error.response?.data);
-        if (error.response && error.response.status === 401) {
-            const url = error.config?.url || '';
-            const isAdminPage = window.location.pathname.startsWith('/admin');
-            const isLoginRequest = error.config?.url === '/admin' || error.config?.url === '/admin/login';
-            const isSettingsEndpoint = url.includes('/settings/api-key') || url.includes('/auth/me');
-            const isSettingsPage = window.location.pathname.startsWith('/settings');
+        const status = error.response?.status;
+        const url = error.config?.url || '';
 
-            if (isAdminPage && !isLoginRequest) {
+        if (status === 401 || status === 403) {
+            const isAdminPath = window.location.pathname.startsWith('/admin') || url.includes('/admin');
+            const isLoginRequest = url.includes('/login');
+
+            if (isAdminPath && !isLoginRequest) {
                 Cookies.remove('admin_token');
-                window.location.href = '/admin';
-            } else if (!isAdminPage && window.location.pathname !== '/login' && !isSettingsEndpoint && !isSettingsPage) {
+                // Yetki hatası durumunda admin girişe yönlendir
+                if (window.location.pathname !== '/admin') {
+                    window.location.href = '/admin';
+                }
+            } else if (!isAdminPath && !isLoginRequest) {
                 Cookies.remove('token');
-                Cookies.remove('accountId');
-                Cookies.remove('username');
                 window.location.href = '/login';
             }
         }

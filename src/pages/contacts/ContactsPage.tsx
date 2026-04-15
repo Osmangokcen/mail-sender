@@ -5,8 +5,8 @@ import {
     flexRender,
     createColumnHelper,
 } from '@tanstack/react-table';
-import { contactService } from './contactService';
-import type { ContactResponse } from './contactService';
+import { contactService } from '@/services/contactService';
+import type { ContactResponse } from '@/services/contactService';
 import { Button } from '@/components/ui/button';
 import { RefreshCw, Download, Inbox, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';

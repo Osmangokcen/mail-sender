@@ -1,8 +1,10 @@
 import { apiClient } from "./axiosClient";
 
 export interface TemplateResponse {
-    id: string; // the backend returns ID too usually, good to have it
+    id: string;
     name: string;
+    content: string;
+    createdAt: string;
     subject: string;
     toEmail?: string;
     toName?: string;
@@ -11,10 +13,21 @@ export interface TemplateResponse {
     replyTo?: string;
     bcc?: string;
     cc?: string;
-    createdAt: string;
-    content: string;
     allowedDomains?: string[];
     autoReplyTemplateId?: string;
+    saveToContacts?: boolean; // Swagger'da var
+}
+
+export interface TemplateTestRequest {
+    templateId: string;
+    mailConfigId?: number;
+    variables?: Record<string, string>;
+    testEmail?: string;
+}
+
+export interface TemplateTestResponse {
+    success: boolean;
+    message: string;
 }
 
 export interface CreateTemplateRequest {
@@ -28,8 +41,9 @@ export interface CreateTemplateRequest {
     bcc?: string;
     cc?: string;
     content: string;
-    allowedDomains: string[];
+    allowedDomains?: string[];
     autoReplyTemplateId?: string;
+    saveToContacts?: boolean; // Swagger'da var
 }
 
 export interface UpdateTemplateRequest {
@@ -43,8 +57,9 @@ export interface UpdateTemplateRequest {
     bcc?: string;
     cc?: string;
     content: string;
-    allowedDomains: string[];
+    allowedDomains?: string[];
     autoReplyTemplateId?: string;
+    saveToContacts?: boolean; // Swagger'da var
 }
 
 export const templateService = {
@@ -73,5 +88,10 @@ export const templateService = {
         return await apiClient.patch<TemplateResponse>(`/templates/${id}/auto-reply`, {
             data: { autoReplyTemplateId }
         });
+    },
+
+    /** 6. Şablonu Test Et — POST /templates/test */
+    testTemplate: async (request: TemplateTestRequest): Promise<TemplateTestResponse> => {
+        return await apiClient.post<TemplateTestResponse>("/templates/test", { data: request });
     }
 };

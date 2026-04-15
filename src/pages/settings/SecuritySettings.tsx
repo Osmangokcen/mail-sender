@@ -4,7 +4,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { settingsService } from '@/services/settingsService';
-import { authService } from '@/services/authService';
+
+import { mailConfigService } from '@/services/mailConfigService';
 import { RefreshCw, CheckCircle2, ShieldAlert, Eye, EyeOff } from 'lucide-react';
 import { ConfirmActionModal } from '@/pages/team/ConfirmActionModal';
 
@@ -22,13 +23,14 @@ export function SecuritySettings() {
         const fetchSecurityData = async () => {
             setIsKeysLoading(true);
             try {
-                // 2FA durumunu authService'den alıyoruz
-                const account = await authService.getCurrentAccount();
-                setIs2FAEnabled(account.is2faEnabled || false);
-                
-                // API Key'i doğrudan settingsService'den alıyoruz
-                const key = await settingsService.getApiKey();
-                setApiKey(key || '');
+                // Mail config listesinden default servisi bul, bilgi mesajı goster
+                const configs = await mailConfigService.getMailConfigs();
+                const defaultConfig = configs.find(c => c.default) || configs[0];
+                if (defaultConfig?.id) {
+                    setApiKey(`— Henüz yenilenmedi. "API Key'i Yenile" butonuna basın. (Servis: ${defaultConfig.title})`);
+                } else {
+                    setApiKey('— Mail servisi bulunamadı.');
+                }
             } catch (error) {
                 console.error("Güvenlik bilgileri çekilemedi:", error);
             } finally {
@@ -57,11 +59,20 @@ export function SecuritySettings() {
     const handleRefreshKeys = async () => {
         setIsRefreshingKeys(true);
         try {
-            const newKey = await settingsService.generateApiKey();
-            setApiKey(newKey || '');
-            setShowApiKey(false);
+            // Default mail config'in API anahtarını yenile → backend yeni key döner
+            const configs = await mailConfigService.getMailConfigs();
+            const defaultConfig = configs.find(c => c.default) || configs[0];
+            if (!defaultConfig?.id) {
+                toast.error("Yenilenecek bir mail servisi bulunamadı.");
+                return;
+            }
+            const result = await mailConfigService.refreshApiKey(defaultConfig.id);
+            // Backend'den dönen key'i göster — kullanıcı kopyalayıp .env.local'a yapıştırır
+            const newKey = typeof result === 'string' ? result : (result as { data?: string })?.data ?? '';
+            setApiKey(newKey);
+            setShowApiKey(true);
             setIsKeyRefreshModalOpen(false);
-            toast.success("API Anahtarı başarıyla yenilendi.");
+            toast.success("API Anahtarı başarıyla yenilendi. Lütfen kopyalayın!");
         } catch (error) {
             console.error("Anahtar yenilenirken hata:", error);
             toast.error("API Anahtarı yenilenirken bir hata oluştu.");

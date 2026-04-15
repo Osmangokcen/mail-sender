@@ -6,15 +6,18 @@ import { adminService } from '@/services/adminService';
 
 export function AdminDashboardPage() {
     const [stats, setStats] = useState<AdminDashboardStats | null>(null);
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchStats = async () => {
             try {
+                setErrorMsg(null);
                 const data = await adminService.getDashboardStats();
                 setStats(data);
-            } catch (error) {
-                console.error("Metrikler yüklenemedi", error);
+            } catch (error: any) {
+                const detail = error.response?.data?.detail || error.response?.data?.message || error.message || "Bilinmeyen bir hata oluştu";
+                setErrorMsg(detail);
             } finally {
                 setLoading(false);
             }
@@ -27,6 +30,23 @@ export function AdminDashboardPage() {
         return (
             <div className="p-8 pb-12 flex h-full items-center justify-center">
                 <div className="text-slate-500 animate-pulse font-medium">Metrikler yükleniyor...</div>
+            </div>
+        );
+    }
+
+    if (errorMsg) {
+        return (
+            <div className="p-8 pb-12 flex h-full items-center justify-center">
+                <div className="bg-red-50 text-red-600 p-6 rounded-lg border border-red-100 max-w-md text-center">
+                    <h3 className="font-bold text-lg mb-2">Hata Oluştu</h3>
+                    <p className="text-sm opacity-90">{errorMsg}</p>
+                    <button 
+                        onClick={() => window.location.reload()}
+                        className="mt-4 px-4 py-2 bg-red-600 text-white rounded-md text-sm font-medium hover:bg-red-700 transition-colors"
+                    >
+                        Tekrar Dene
+                    </button>
+                </div>
             </div>
         );
     }

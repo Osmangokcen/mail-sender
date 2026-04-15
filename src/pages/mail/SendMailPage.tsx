@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { mailService } from "@/services/mailService"
 import { templateService } from "@/services/templateService"
 import { mailConfigService } from "@/services/mailConfigService"
-import { settingsService } from "@/services/settingsService"
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -89,8 +89,8 @@ export function SendMailPage() {
 
         setIsSending(true)
         try {
-            // API Key'i doğrudan settingsService'den çekiyoruz
-            const apiKey = await settingsService.getApiKey();
+            // API Key'i env değişkeninden oku
+            const apiKey = import.meta.env.VITE_API_KEY as string;
 
             const template_params: Record<string, string> = { ...formData.variables };
             if (finalEmails.length > 0) {

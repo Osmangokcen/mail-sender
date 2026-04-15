@@ -6,24 +6,34 @@ export interface TeamCreateRequest {
 
 export interface TeamResponse {
     id: number;
+    inviteId?: number;
     name: string;
     ownerName: string;
     myRole: string;
     createdAt: string;
-    inviteId?: number;
 }
 
+/** Swagger: InviteRequest → { teamId, email, role, canManageServices, canManageTemplates, canManageAccount } */
 export interface InviteRequest {
     teamId: number;
     email: string;
+    role?: string;
+    canManageServices?: boolean;
+    canManageTemplates?: boolean;
+    canManageAccount?: boolean;
 }
 
+/** Swagger: TeamMemberResponse → { inviteId, email, status, role, invitedAt, canManageServices, canManageTemplates, canManageAccount, is2faEnabled } */
 export interface TeamMemberResponse {
     inviteId: number;
     email: string;
     status: string;
-    invitedAt: string;
     role?: string;
+    invitedAt: string;
+    canManageServices?: boolean;
+    canManageTemplates?: boolean;
+    canManageAccount?: boolean;
+    is2faEnabled?: boolean;
 }
 
 export const teamService = {
@@ -67,7 +77,7 @@ export const teamService = {
         return await apiClient.delete<string>(`/teams/${teamId}/members/${memberId}`);
     },
 
-    /** 9. Takım Sahipliğini Başka Bir Üyeye Devret (Owner Yetkisi Gerekir) */
+    /** 9. Takım Sahipliğini Başka Bir Üyeye Devret */
     transferOwnership: async (teamId: number, memberId: number): Promise<string> => {
         return await apiClient.put<string>(`/teams/${teamId}/ownership-transfers/${memberId}`);
     },
@@ -80,5 +90,10 @@ export const teamService = {
     /** 11. Takımı Tamamen Sistemden Sil (Sadece Takım Sahibi) */
     deleteTeam: async (teamId: number): Promise<string> => {
         return await apiClient.delete<string>(`/teams/${teamId}`);
+    },
+
+    /** 12. Takım Üyesinin İzinlerini Güncelle — PUT /teams/{teamId}/members/{memberId}/permissions */
+    updateMemberPermissions: async (teamId: number, memberId: number, data: Omit<InviteRequest, 'teamId' | 'email'>): Promise<string> => {
+        return await apiClient.put<string>(`/teams/${teamId}/members/${memberId}/permissions`, { data });
     }
 };
