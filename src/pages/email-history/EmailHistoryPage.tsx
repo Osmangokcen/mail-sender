@@ -4,15 +4,24 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Trash2, Search, RefreshCw, ChevronDown } from 'lucide-react'
 import { useState, useEffect, useCallback } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { mailService, type MailLogResponse } from '@/services/mailService'
+import { mailConfigService, type MailConfigResponse } from '@/services/mailConfigService'
 import { toast } from 'sonner'
 import { getErrorMessage } from "@/utils/errorHandler"
-import { ConfirmActionModal } from '@/pages/team/ConfirmActionModal'
+import { ConfirmActionModal } from '@/pages/organization/ConfirmActionModal'
+import { useRole } from '@/components/common/RoleContext'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 const getColumns = (
     onDelete: (id: number) => void,
-    onResend: (id: number) => void,
-    resendingId: number | null
+    onResendEdit: (id: number) => void,
+    canEdit: boolean
 ): ColumnDef<MailLogResponse>[] => [
         {
             id: "select",
@@ -79,17 +88,16 @@ const getColumns = (
             id: "actions",
             cell: ({ row }) => {
                 const rowData = row.original;
-                const isResending = resendingId === rowData.id;
+                if (!canEdit) return null;
                 return (
                     <div className="flex items-center gap-2 justify-end">
                         <Button
                             variant="outline"
                             size="sm"
                             className="h-8 text-slate-500"
-                            onClick={() => onResend(rowData.id)}
-                            disabled={isResending}
+                            onClick={() => onResendEdit(rowData.id)}
                         >
-                            {isResending ? "Gönderiliyor..." : "Tekrar Gönder"}
+                            Tekrar Gönder
                         </Button>
                         <Button
                             variant="outline"
@@ -104,12 +112,6 @@ const getColumns = (
             },
         },
     ]
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 
 const renderHistoryDetails = ({ row }: { row: Row<MailLogResponse> }) => {
     const history = row.original;
@@ -145,38 +147,63 @@ const renderHistoryDetails = ({ row }: { row: Row<MailLogResponse> }) => {
 };
 
 export default function EmailHistoryPage() {
+    const { canEdit } = useRole();
+    const navigate = useNavigate();
     const [data, setData] = useState<MailLogResponse[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
     const [deletingId, setDeletingId] = useState<number | null>(null)
     const [isDeleting, setIsDeleting] = useState(false)
-    const [resendingId, setResendingId] = useState<number | null>(null)
+    const [services, setServices] = useState<MailConfigResponse[]>([])
+    const [selectedServiceName, setSelectedServiceName] = useState<string | null>(null)
+    const [templateSearchTerm, setTemplateSearchTerm] = useState('')
+
+    useEffect(() => {
+        mailConfigService.getMailConfigs().then(res => setServices(res)).catch(console.error);
+    }, []);
 
     const fetchHistory = useCallback(async () => {
         setIsLoading(true);
         try {
             const result = await mailService.getHistory({
                 page: 0,
-                size: 50
+                size: 50,
+                serviceName: selectedServiceName === "Tüm servisler" ? undefined : (selectedServiceName || undefined)
+                // templateName özelliğini backend'e yollamıyoruz, çünkü backend tam eşleşme arayıp bulamadığında Exception (Şablon bulunamadı) atıyor.
+                // Partial (kısmi) arama yapabilmek için frontend tarafında filtreleme yapacağız.
             });
             
-            // Backend pagination structure mapping
+            let fetchedData: MailLogResponse[] = [];
             if (result && result.data && Array.isArray(result.data)) {
-                setData(result.data);
-            } else if (result && result.content && Array.isArray(result.content)) {
-                setData(result.content);
+                fetchedData = result.data;
             } else if (Array.isArray(result)) {
-                setData(result);
-            } else {
-                setData([]);
+                fetchedData = result;
             }
+
+            // Frontend filtering for templateName (böylece kullanıcı yarım kelime girdiğinde hata fırlamaz)
+            if (templateSearchTerm.trim()) {
+                const term = templateSearchTerm.trim().toLowerCase();
+                fetchedData = fetchedData.filter(log => 
+                    log.templateName && log.templateName.toLowerCase().includes(term)
+                );
+            }
+
+            setData(fetchedData);
         } catch (error) {
             const message = getErrorMessage(error, "Veriler yüklenemedi.");
             toast.error(message);
         } finally {
             setIsLoading(false);
         }
-    }, []);
+    }, [selectedServiceName, templateSearchTerm]);
+
+    // Dinamik Arama (Debounce) ve Servis Filtresi için Effect
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            fetchHistory();
+        }, 500);
+        return () => clearTimeout(timeoutId);
+    }, [fetchHistory]);
 
     const handleDeleteClick = (id: number) => {
         setDeletingId(id);
@@ -201,23 +228,9 @@ export default function EmailHistoryPage() {
         }
     };
 
-    const handleResend = async (id: number) => {
-        setResendingId(id);
-        try {
-            await mailService.resendMail(id);
-            toast.success("E-posta tekrar gönderim sırasına alındı.");
-            fetchHistory();
-        } catch (error) {
-            const message = getErrorMessage(error, "Tekrar gönderim işlemi başarısız oldu.");
-            toast.error(message);
-        } finally {
-            setResendingId(null);
-        }
+    const handleResendEdit = (id: number) => {
+        navigate({ to: '/email-history/$id/edit', params: { id: String(id) } });
     };
-
-    useEffect(() => {
-        fetchHistory();
-    }, [fetchHistory])
 
     return (
         <div className="p-6 max-w-7xl mx-auto h-full">
@@ -241,34 +254,38 @@ export default function EmailHistoryPage() {
 
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="h-8 text-sm font-normal border-r rounded-none px-3">
-                                    Tüm şablonlar <ChevronDown className="ml-2 h-4 w-4 text-slate-400" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent>
-                                <DropdownMenuItem>Tüm şablonlar</DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" className="h-8 text-sm font-normal px-3">
-                                    Tüm servisler <ChevronDown className="ml-2 h-4 w-4 text-slate-400" />
+                                    {selectedServiceName || "Tüm servisler"} <ChevronDown className="ml-2 h-4 w-4 text-slate-400" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
-                                <DropdownMenuItem>Tüm servisler</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => setSelectedServiceName(null)}>
+                                    Tüm servisler
+                                </DropdownMenuItem>
+                                {services.map(service => (
+                                    <DropdownMenuItem key={service.id} onClick={() => setSelectedServiceName(service.title)}>
+                                        {service.title}
+                                    </DropdownMenuItem>
+                                ))}
                             </DropdownMenuContent>
                         </DropdownMenu>
 
                         <div className="flex items-center pl-3 border-l ml-1">
-                            <span className="text-sm text-slate-500 mr-2">İçerir:</span>
+                            <span className="text-sm text-slate-500 mr-2">Şablon ara:</span>
                             <div className="relative">
                                 <Input
-                                    placeholder="Şablon parametrelerinde ara"
+                                    value={templateSearchTerm}
+                                    onChange={(e) => setTemplateSearchTerm(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') fetchHistory();
+                                    }}
+                                    placeholder="Şablon adında ara..."
                                     className="h-8 w-[250px] pr-8 text-sm"
                                 />
-                                <Search className="absolute right-2 top-2 h-4 w-4 text-slate-400" />
+                                <Search 
+                                    className="absolute right-2 top-2 h-4 w-4 text-slate-400 cursor-pointer hover:text-slate-800 transition-colors" 
+                                    onClick={() => fetchHistory()}
+                                />
                             </div>
                         </div>
 
@@ -289,7 +306,7 @@ export default function EmailHistoryPage() {
                     {isLoading ? (
                         <div className="p-8 text-center text-slate-500">Yükleniyor...</div>
                     ) : (
-                        <DataTable columns={getColumns(handleDeleteClick, handleResend, resendingId)} data={data} renderSubComponent={renderHistoryDetails} />
+                        <DataTable columns={getColumns(handleDeleteClick, handleResendEdit, canEdit)} data={data} renderSubComponent={renderHistoryDetails} />
                     )}
                 </div>
             </div>

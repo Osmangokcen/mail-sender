@@ -89,20 +89,16 @@ export function SendMailPage() {
 
         setIsSending(true)
         try {
-            // API Key'i env değişkeninden oku
-            const apiKey = import.meta.env.VITE_API_KEY as string;
-
             const template_params: Record<string, string> = { ...formData.variables };
             if (finalEmails.length > 0) {
                 template_params["email"] = finalEmails.join(",");
             }
-            
-            await mailService.sendMailAselsend({
-                service_id: String(formData.mailConfigId),
-                template_id: String(formData.templateId),
-                api_key: String(apiKey || ""),
+
+            await mailService.sendMail({
+                mailConfigId: formData.mailConfigId,
+                templateId: formData.templateId,
                 to: finalEmails.join(","),
-                template_params
+                variables: template_params
             });
             toast.success("E-posta başarıyla sıraya alındı.")
             setEmails([])

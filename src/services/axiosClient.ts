@@ -3,12 +3,11 @@ import Cookies from 'js-cookie';
 import qs from 'qs';
 
 export const api = axios.create({
-    baseURL: 'https://shaunna-gainful-kimberely.ngrok-free.dev/api/v1',
+    baseURL: import.meta.env.VITE_API_BASE_URL,
     timeout: 30000,
-    withCredentials: false, // Header (Bearer) kullandığımız için çerez gönderimini kapatıyoruz (403 önleyici)
+    withCredentials: false,
     headers: {
         'Content-Type': 'application/json',
-        'ngrok-skip-browser-warning': 'true'
     },
     paramsSerializer: (params) => {
         return qs.stringify(params, { arrayFormat: 'repeat', skipNulls: true });
@@ -34,6 +33,13 @@ api.interceptors.request.use(
                 config.headers.set('Authorization', `Bearer ${cleanToken}`);
             }
         }
+
+        // Seçili organizasyon kodunu her isteğe ekle
+        const selectedOrgCode = Cookies.get('selectedOrgCode');
+        if (selectedOrgCode) {
+            config.headers.set('X-Org-Code', selectedOrgCode);
+        }
+
         return config;
     },
     (error) => Promise.reject(error)

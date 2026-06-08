@@ -7,7 +7,7 @@ import { settingsService } from '@/services/settingsService';
 
 import { mailConfigService } from '@/services/mailConfigService';
 import { RefreshCw, CheckCircle2, ShieldAlert, Eye, EyeOff } from 'lucide-react';
-import { ConfirmActionModal } from '@/pages/team/ConfirmActionModal';
+import { ConfirmActionModal } from '@/pages/organization/ConfirmActionModal';
 
 export function SecuritySettings() {
     const [is2FABeingToggled, setIs2FABeingToggled] = useState(false);
@@ -67,7 +67,7 @@ export function SecuritySettings() {
                 return;
             }
             const result = await mailConfigService.refreshApiKey(defaultConfig.id);
-            // Backend'den dönen key'i göster — kullanıcı kopyalayıp .env.local'a yapıştırır
+            // Backend'den dönen key'i göster — dış entegrasyonlar için kopyalayabilir
             const newKey = typeof result === 'string' ? result : (result as { data?: string })?.data ?? '';
             setApiKey(newKey);
             setShowApiKey(true);

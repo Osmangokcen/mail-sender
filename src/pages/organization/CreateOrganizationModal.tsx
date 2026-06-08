@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { teamService } from '@/services/teamService';
+import { organizationService } from '@/services/organizationService';
 import { toast } from 'sonner';
 import { getErrorMessage } from "@/utils/errorHandler";
 import {
@@ -14,33 +14,32 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-interface CreateTeamModalProps {
+interface CreateOrganizationModalProps {
     isOpen: boolean;
     onClose: () => void;
     onSuccess: () => void;
 }
 
-export function CreateTeamModal({ isOpen, onClose, onSuccess }: CreateTeamModalProps) {
-    const [teamName, setTeamName] = useState('');
+export function CreateOrganizationModal({ isOpen, onClose, onSuccess }: CreateOrganizationModalProps) {
+    const [name, setName] = useState('');
     const [isLoading, setIsLoading] = useState(false);
 
     const handleCreate = async (e: React.FormEvent) => {
         e.preventDefault();
-        const trimmedName = teamName.trim();
+        const trimmedName = name.trim();
         if (!trimmedName) {
-            toast.error("Lütfen bir takım adı girin.");
+            toast.error("Lütfen bir organizasyon adı girin.");
             return;
         }
 
         setIsLoading(true);
         try {
-            await teamService.createTeam({ name: trimmedName });
-            toast.success("Takım başarıyla oluşturuldu.");
-            setTeamName('');
+            await organizationService.createOrganization(trimmedName);
+            toast.success("Organizasyon başarıyla oluşturuldu.");
+            setName('');
             onSuccess();
         } catch (error) {
-            console.error("Takım oluşturulurken hata:", error);
-            toast.error(getErrorMessage(error, "Takım oluşturulamadı."));
+            toast.error(getErrorMessage(error, "Organizasyon oluşturulamadı."));
         } finally {
             setIsLoading(false);
         }
@@ -51,20 +50,20 @@ export function CreateTeamModal({ isOpen, onClose, onSuccess }: CreateTeamModalP
             <DialogContent className="sm:max-w-[425px]">
                 <form onSubmit={handleCreate}>
                     <DialogHeader>
-                        <DialogTitle>Yeni Takım Oluştur</DialogTitle>
+                        <DialogTitle>Yeni Organizasyon Oluştur</DialogTitle>
                         <DialogDescription>
-                            Birlikte çalışmak üzere yeni bir takım oluşturun.
+                            Ekibinizle birlikte çalışmak için yeni bir organizasyon oluşturun.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="teamName">Takım Adı</Label>
+                            <Label htmlFor="orgName">Organizasyon Adı</Label>
                             <Input
-                                id="teamName"
+                                id="orgName"
                                 type="text"
-                                placeholder="Örn: Aselsis Ekibi"
-                                value={teamName}
-                                onChange={(e) => setTeamName(e.target.value)}
+                                placeholder="Örn: Aselsis Pazarlama"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
                                 autoFocus
                             />
                         </div>

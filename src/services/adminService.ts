@@ -10,28 +10,30 @@ export interface AdminDashboardStats {
   totalServices: number;
 }
 
-export interface AdminUser {
+export interface AdminOrganizationDTO {
   id: string;
-  email: string;
-  firstname: string;
-  lastname: string;
-  role: string;
-  enabled: boolean;
+  name: string;
+  orgCode: string;
+  adminEmail: string;
+  totalServices: number;
+  totalSends: number;
 }
 
-export interface ServiceSendStats {
+export interface AdminServiceUsageDTO {
   count: number;
   deleted: boolean;
 }
 
-export interface AdminUserDetail {
+export interface AdminOrganizationDetailDTO {
   id: string;
-  email: string;
-  firstname: string;
-  lastname: string;
+  name: string;
+  orgCode: string;
+  logoPath?: string;
+  adminEmail: string;
   totalSends: number;
   totalServices: number;
-  sendsPerService: Record<string, ServiceSendStats>;
+  sendsPerService: Record<string, AdminServiceUsageDTO>;
+  sendsPerUser: Record<string, number>;
 }
 
 export interface AdminLoginPayload {
@@ -59,20 +61,20 @@ export const adminService = {
   /** Admin Login — POST /admin/login */
   login: async (payload: AdminLoginPayload): Promise<AdminLoginResponse> => {
     const response = await apiClient.post<AdminLoginResponse>("/admin/login", { data: payload });
-    
+
     if (response.token) {
-        // Çakışmayı önlemek için normal kullanıcı token'ını temizle
-        Cookies.remove("token");
-        Cookies.remove("username");
-        Cookies.remove("accountId");
-        
-        // Yeni admin token'ını kaydet (Senkron olarak)
-        Cookies.set("admin_token", response.token, { 
-            expires: payload.rememberMe ? 30 : 1,
-            path: '/'
-        });
+      // Çakışmayı önlemek için normal kullanıcı token'ını temizle
+      Cookies.remove("token");
+      Cookies.remove("username");
+      Cookies.remove("accountId");
+
+      // Yeni admin token'ını kaydet (Senkron olarak)
+      Cookies.set("admin_token", response.token, {
+        expires: payload.rememberMe ? 30 : 1,
+        path: '/'
+      });
     }
-    
+
     return response;
   },
 
@@ -81,16 +83,16 @@ export const adminService = {
     return await apiClient.get<AdminDashboardStats>("/admin/dashboard");
   },
 
-  /** Admin User List — GET /admin/users?keyword= */
-  getUsers: async (keyword?: string): Promise<AdminUser[]> => {
-    return await apiClient.get<AdminUser[]>("/admin/users", {
+  /** Admin Organization List — GET /admin/organizations?keyword= */
+  getOrganizations: async (keyword?: string): Promise<AdminOrganizationDTO[]> => {
+    return await apiClient.get<AdminOrganizationDTO[]>("/admin/organizations", {
       params: keyword ? { keyword } : {}
     });
   },
 
-  /** User Detail — GET /admin/users/{id} */
-  getUserDetail: async (id: string): Promise<AdminUserDetail> => {
-    return await apiClient.get<AdminUserDetail>(`/admin/users/${id}`);
+  /** Organization Detail — GET /admin/organizations/{id} */
+  getOrganizationDetail: async (id: string): Promise<AdminOrganizationDetailDTO> => {
+    return await apiClient.get<AdminOrganizationDetailDTO>(`/admin/organizations/${id}`);
   },
 
   /** Change Password — POST /admin/change-password */

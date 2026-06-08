@@ -14,7 +14,6 @@ export function ProfileSettings() {
     const [isFetching, setIsFetching] = useState(true);
     const [form, setForm] = useState({ firstName: '', lastName: '' });
     const [email, setEmail] = useState('');
-    const [role, setRole] = useState('');
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -22,7 +21,6 @@ export function ProfileSettings() {
                 const account = await authService.getCurrentAccount();
 
                 setEmail(account.email);
-                setRole(account.role);
 
                 // Backend artık firstName ve lastName olarak ayrı dönüyor
                 setForm({
@@ -118,15 +116,6 @@ export function ProfileSettings() {
                     />
                 </div>
 
-                <div className="space-y-2">
-                    <Label htmlFor="role">Hesap Rolü</Label>
-                    <Input
-                        id="role"
-                        value={role}
-                        readOnly
-                        className="bg-slate-50 text-slate-500 uppercase font-semibold text-xs"
-                    />
-                </div>
 
                 <div className="flex justify-end pt-4 border-t border-slate-100">
                     <Button type="submit" disabled={isLoading} className="bg-primary hover:bg-primary/90 text-white min-w-[120px]">

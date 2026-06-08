@@ -39,10 +39,13 @@ export function ContactFormPage() {
         setIsSubmitting(true);
         try {
             await contactService.submitContactForm({
-                apiKey: import.meta.env.VITE_API_KEY,
-                name: data.name,
-                email: data.email,
-                category: data.category
+                apiKey: import.meta.env.VITE_API_KEY || "YOUR_API_KEY",
+                templateId: import.meta.env.VITE_DEMO_TEMPLATE_ID || "DEFAULT_TEMPLATE_ID", // Müşterinin (developer) sistemindeki şablon ID'si
+                variables: {
+                    name: data.name,
+                    email: data.email,
+                    category: data.category
+                }
             });
             toast.success("Bilgilerinizi aldık, size otomatik bir yanıt e-postası gönderilecek.");
             reset();

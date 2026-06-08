@@ -1,6 +1,8 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import React, { useState, type ReactNode } from 'react'
+import React, { useState, useEffect, type ReactNode } from 'react'
 import { useAuth } from '@/components/common/AuthContext'
+import { orgCookieHelpers, organizationService, type OrganizationEntity } from '@/services/organizationService'
+import { SecureOrgLogo } from '@/components/common/SecureOrgLogo'
 import {
     LayoutDashboard,
     FileText,
@@ -29,7 +31,7 @@ const navigation: NavItem[] = [
     { name: 'Rehber', href: '/contacts', icon: Users },
     { name: 'Olaylar', href: '/events', icon: Activity },
     { name: 'İstatistikler', href: '/statistics', icon: BarChart },
-    { name: 'Takım Üyeleri', href: '/team', icon: UserCircle },
+    { name: 'Organizasyon Üyeleri', href: '/organization', icon: UserCircle },
     { name: 'Ayarlar', href: '/settings', icon: Settings },
 ];
 
@@ -38,6 +40,20 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
     const navigate = useNavigate()
     const { user, logout } = useAuth()
     const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
+    const [selectedOrg] = useState(orgCookieHelpers.getSelectedOrg())
+    const [fullOrgData, setFullOrgData] = useState<OrganizationEntity | null>(null)
+
+    useEffect(() => {
+        const fetchOrgDetails = async () => {
+            try {
+                const org = await organizationService.getActiveOrganization();
+                setFullOrgData(org);
+            } catch (err) {
+                console.error("Failed to fetch active org", err);
+            }
+        };
+        fetchOrgDetails();
+    }, []);
 
     // useAuth içindeki user state'i artık otomatik güncelleniyor
     const username = user?.firstName || 'Kullanıcı'
@@ -63,8 +79,23 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             {/* Top Header */}
             <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-white px-4 sm:px-6 shadow-sm">
                 <div className="flex items-center gap-2 text-primary">
-                    <img src="/logo.png" alt="Aselsis Logo" className="h-8 w-8 object-contain" />
-                    <span className="text-xl font-bold tracking-tight">Aselsis MailSender</span>
+                    <div className="h-8 w-8 overflow-hidden rounded-md shadow-sm border border-border">
+                        <SecureOrgLogo 
+                            orgCode={selectedOrg?.orgCode || ''} 
+                            orgName={selectedOrg?.name || ''} 
+                            hasLogo={!!(fullOrgData?.logoPath || selectedOrg?.logoPath)}
+                            className="h-full w-full object-contain"
+                            fallbackClassName="h-full w-full flex items-center justify-center bg-primary/10 text-[10px] font-bold"
+                        />
+                    </div>
+                    <div className="flex flex-col -space-y-1">
+                        <span className="text-base font-bold tracking-tight text-slate-900">
+                            MailSender
+                        </span>
+                        <span className="text-[10px] font-medium text-slate-500 uppercase tracking-widest">
+                            {selectedOrg?.name || 'Aselsis'}
+                        </span>
+                    </div>
                 </div>
 
                 <div className="flex flex-1 items-center justify-end px-6 text-sm text-slate-600 font-medium">

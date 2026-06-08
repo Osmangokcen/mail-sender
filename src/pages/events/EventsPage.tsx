@@ -1,19 +1,11 @@
 import { DataTable } from '@/components/data-table'
 import { type ColumnDef, type Row } from '@tanstack/react-table'
 import { Button } from '@/components/ui/button'
-import { RefreshCw, ChevronDown } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import { useState, useEffect, useCallback } from 'react'
 import { mailService, type EventLog } from '@/services/mailService'
 import { toast } from 'sonner'
 import { getErrorMessage } from "@/utils/errorHandler"
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-
-
 
 
 const columns: ColumnDef<EventLog>[] = [
@@ -100,8 +92,6 @@ export default function EventsPage() {
             // Backend pagination structure mapping
             if (result && result.data && Array.isArray(result.data)) {
                 setData(result.data);
-            } else if (result && result.content && Array.isArray(result.content)) {
-                setData(result.content);
             } else if (Array.isArray(result)) {
                 setData(result);
             } else {
@@ -121,27 +111,14 @@ export default function EventsPage() {
 
     return (
         <div className="p-6 max-w-7xl mx-auto h-full">
-            <h1 className="text-2xl font-bold text-slate-800 tracking-tight mb-6">Olaylar</h1>
+            <div className="flex items-center justify-between mb-6">
+                <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Olaylar</h1>
+                <Button onClick={() => fetchEvents()} variant="outline" size="sm" className="h-9 w-9 p-0 text-slate-500">
+                    <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+                </Button>
+            </div>
 
-            <div className="bg-white border rounded-md shadow-sm mb-4">
-                <div className="flex items-center p-2 gap-2 border-b">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 text-sm font-normal border-r rounded-none px-4">
-                                Tüm olaylar <ChevronDown className="ml-2 h-4 w-4 text-slate-400" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                            <DropdownMenuItem>Tüm olaylar</DropdownMenuItem>
-                            <DropdownMenuItem>API hataları</DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-
-                    <Button onClick={() => fetchEvents()} variant="ghost" size="icon" className="h-8 w-8 text-slate-500">
-                        <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-                    </Button>
-                </div>
-
+            <div className="bg-white border rounded-md shadow-sm mb-4 overflow-hidden">
                 <div className="p-0">
                     {isLoading ? (
                         <div className="p-8 text-center text-slate-500">Yükleniyor...</div>

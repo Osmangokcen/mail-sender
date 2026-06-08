@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as OrganizationSelectRouteImport } from './routes/organization-select'
 import { Route as ContactFormRouteImport } from './routes/contact-form'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppRouteImport } from './routes/_app'
@@ -22,24 +23,31 @@ import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-pass
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
+import { Route as AuthAdminDirectResetRouteImport } from './routes/_auth/admin-direct-reset'
 import { Route as AppTemplatesRouteImport } from './routes/_app/templates'
-import { Route as AppTeamRouteImport } from './routes/_app/team'
 import { Route as AppSuppressionsRouteImport } from './routes/_app/suppressions'
 import { Route as AppSupportRouteImport } from './routes/_app/support'
 import { Route as AppStatisticsRouteImport } from './routes/_app/statistics'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSendMailRouteImport } from './routes/_app/send-mail'
+import { Route as AppOrganizationRouteImport } from './routes/_app/organization'
 import { Route as AppMailConfigsRouteImport } from './routes/_app/mail-configs'
 import { Route as AppEventsRouteImport } from './routes/_app/events'
 import { Route as AppEmailHistoryRouteImport } from './routes/_app/email-history'
 import { Route as AppContactsRouteImport } from './routes/_app/contacts'
-import { Route as AdminLayoutUsersRouteImport } from './routes/admin/_layout/users'
 import { Route as AdminLayoutSecurityRouteImport } from './routes/admin/_layout/security'
+import { Route as AdminLayoutOrganizationsRouteImport } from './routes/admin/_layout/organizations'
 import { Route as AdminLayoutDashboardRouteImport } from './routes/admin/_layout/dashboard'
+import { Route as AppEmailHistoryIdEditRouteImport } from './routes/_app/email-history_.$id.edit'
 
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
   path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizationSelectRoute = OrganizationSelectRouteImport.update({
+  id: '/organization-select',
+  path: '/organization-select',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactFormRoute = ContactFormRouteImport.update({
@@ -100,14 +108,14 @@ const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthAdminDirectResetRoute = AuthAdminDirectResetRouteImport.update({
+  id: '/admin-direct-reset',
+  path: '/admin-direct-reset',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AppTemplatesRoute = AppTemplatesRouteImport.update({
   id: '/templates',
   path: '/templates',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTeamRoute = AppTeamRouteImport.update({
-  id: '/team',
-  path: '/team',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSuppressionsRoute = AppSuppressionsRouteImport.update({
@@ -135,6 +143,11 @@ const AppSendMailRoute = AppSendMailRouteImport.update({
   path: '/send-mail',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOrganizationRoute = AppOrganizationRouteImport.update({
+  id: '/organization',
+  path: '/organization',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMailConfigsRoute = AppMailConfigsRouteImport.update({
   id: '/mail-configs',
   path: '/mail-configs',
@@ -155,37 +168,45 @@ const AppContactsRoute = AppContactsRouteImport.update({
   path: '/contacts',
   getParentRoute: () => AppRoute,
 } as any)
-const AdminLayoutUsersRoute = AdminLayoutUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AdminLayoutRoute,
-} as any)
 const AdminLayoutSecurityRoute = AdminLayoutSecurityRouteImport.update({
   id: '/security',
   path: '/security',
   getParentRoute: () => AdminLayoutRoute,
 } as any)
+const AdminLayoutOrganizationsRoute =
+  AdminLayoutOrganizationsRouteImport.update({
+    id: '/organizations',
+    path: '/organizations',
+    getParentRoute: () => AdminLayoutRoute,
+  } as any)
 const AdminLayoutDashboardRoute = AdminLayoutDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AdminLayoutRoute,
 } as any)
+const AppEmailHistoryIdEditRoute = AppEmailHistoryIdEditRouteImport.update({
+  id: '/email-history_/$id/edit',
+  path: '/email-history/$id/edit',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contact-form': typeof ContactFormRoute
+  '/organization-select': typeof OrganizationSelectRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/contacts': typeof AppContactsRoute
   '/email-history': typeof AppEmailHistoryRoute
   '/events': typeof AppEventsRoute
   '/mail-configs': typeof AppMailConfigsRoute
+  '/organization': typeof AppOrganizationRoute
   '/send-mail': typeof AppSendMailRoute
   '/settings': typeof AppSettingsRoute
   '/statistics': typeof AppStatisticsRoute
   '/support': typeof AppSupportRoute
   '/suppressions': typeof AppSuppressionsRoute
-  '/team': typeof AppTeamRoute
   '/templates': typeof AppTemplatesRoute
+  '/admin-direct-reset': typeof AuthAdminDirectResetRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
@@ -195,24 +216,27 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminLayoutRouteWithChildren
   '/admin/': typeof AdminIndexRoute
   '/admin/dashboard': typeof AdminLayoutDashboardRoute
+  '/admin/organizations': typeof AdminLayoutOrganizationsRoute
   '/admin/security': typeof AdminLayoutSecurityRoute
-  '/admin/users': typeof AdminLayoutUsersRoute
+  '/email-history/$id/edit': typeof AppEmailHistoryIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contact-form': typeof ContactFormRoute
+  '/organization-select': typeof OrganizationSelectRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/contacts': typeof AppContactsRoute
   '/email-history': typeof AppEmailHistoryRoute
   '/events': typeof AppEventsRoute
   '/mail-configs': typeof AppMailConfigsRoute
+  '/organization': typeof AppOrganizationRoute
   '/send-mail': typeof AppSendMailRoute
   '/settings': typeof AppSettingsRoute
   '/statistics': typeof AppStatisticsRoute
   '/support': typeof AppSupportRoute
   '/suppressions': typeof AppSuppressionsRoute
-  '/team': typeof AppTeamRoute
   '/templates': typeof AppTemplatesRoute
+  '/admin-direct-reset': typeof AuthAdminDirectResetRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
@@ -221,8 +245,9 @@ export interface FileRoutesByTo {
   '/verify-otp': typeof AuthVerifyOtpRoute
   '/admin': typeof AdminIndexRoute
   '/admin/dashboard': typeof AdminLayoutDashboardRoute
+  '/admin/organizations': typeof AdminLayoutOrganizationsRoute
   '/admin/security': typeof AdminLayoutSecurityRoute
-  '/admin/users': typeof AdminLayoutUsersRoute
+  '/email-history/$id/edit': typeof AppEmailHistoryIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -230,18 +255,20 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
   '/contact-form': typeof ContactFormRoute
+  '/organization-select': typeof OrganizationSelectRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/_app/contacts': typeof AppContactsRoute
   '/_app/email-history': typeof AppEmailHistoryRoute
   '/_app/events': typeof AppEventsRoute
   '/_app/mail-configs': typeof AppMailConfigsRoute
+  '/_app/organization': typeof AppOrganizationRoute
   '/_app/send-mail': typeof AppSendMailRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/statistics': typeof AppStatisticsRoute
   '/_app/support': typeof AppSupportRoute
   '/_app/suppressions': typeof AppSuppressionsRoute
-  '/_app/team': typeof AppTeamRoute
   '/_app/templates': typeof AppTemplatesRoute
+  '/_auth/admin-direct-reset': typeof AuthAdminDirectResetRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
@@ -251,26 +278,29 @@ export interface FileRoutesById {
   '/admin/_layout': typeof AdminLayoutRouteWithChildren
   '/admin/': typeof AdminIndexRoute
   '/admin/_layout/dashboard': typeof AdminLayoutDashboardRoute
+  '/admin/_layout/organizations': typeof AdminLayoutOrganizationsRoute
   '/admin/_layout/security': typeof AdminLayoutSecurityRoute
-  '/admin/_layout/users': typeof AdminLayoutUsersRoute
+  '/_app/email-history_/$id/edit': typeof AppEmailHistoryIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/contact-form'
+    | '/organization-select'
     | '/unsubscribe'
     | '/contacts'
     | '/email-history'
     | '/events'
     | '/mail-configs'
+    | '/organization'
     | '/send-mail'
     | '/settings'
     | '/statistics'
     | '/support'
     | '/suppressions'
-    | '/team'
     | '/templates'
+    | '/admin-direct-reset'
     | '/forgot-password'
     | '/login'
     | '/register'
@@ -280,24 +310,27 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/'
     | '/admin/dashboard'
+    | '/admin/organizations'
     | '/admin/security'
-    | '/admin/users'
+    | '/email-history/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/contact-form'
+    | '/organization-select'
     | '/unsubscribe'
     | '/contacts'
     | '/email-history'
     | '/events'
     | '/mail-configs'
+    | '/organization'
     | '/send-mail'
     | '/settings'
     | '/statistics'
     | '/support'
     | '/suppressions'
-    | '/team'
     | '/templates'
+    | '/admin-direct-reset'
     | '/forgot-password'
     | '/login'
     | '/register'
@@ -306,26 +339,29 @@ export interface FileRouteTypes {
     | '/verify-otp'
     | '/admin'
     | '/admin/dashboard'
+    | '/admin/organizations'
     | '/admin/security'
-    | '/admin/users'
+    | '/email-history/$id/edit'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/_auth'
     | '/contact-form'
+    | '/organization-select'
     | '/unsubscribe'
     | '/_app/contacts'
     | '/_app/email-history'
     | '/_app/events'
     | '/_app/mail-configs'
+    | '/_app/organization'
     | '/_app/send-mail'
     | '/_app/settings'
     | '/_app/statistics'
     | '/_app/support'
     | '/_app/suppressions'
-    | '/_app/team'
     | '/_app/templates'
+    | '/_auth/admin-direct-reset'
     | '/_auth/forgot-password'
     | '/_auth/login'
     | '/_auth/register'
@@ -335,8 +371,9 @@ export interface FileRouteTypes {
     | '/admin/_layout'
     | '/admin/'
     | '/admin/_layout/dashboard'
+    | '/admin/_layout/organizations'
     | '/admin/_layout/security'
-    | '/admin/_layout/users'
+    | '/_app/email-history_/$id/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -344,6 +381,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   ContactFormRoute: typeof ContactFormRoute
+  OrganizationSelectRoute: typeof OrganizationSelectRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   AdminLayoutRoute: typeof AdminLayoutRouteWithChildren
   AdminIndexRoute: typeof AdminIndexRoute
@@ -356,6 +394,13 @@ declare module '@tanstack/react-router' {
       path: '/unsubscribe'
       fullPath: '/unsubscribe'
       preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organization-select': {
+      id: '/organization-select'
+      path: '/organization-select'
+      fullPath: '/organization-select'
+      preLoaderRoute: typeof OrganizationSelectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact-form': {
@@ -442,18 +487,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthForgotPasswordRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/admin-direct-reset': {
+      id: '/_auth/admin-direct-reset'
+      path: '/admin-direct-reset'
+      fullPath: '/admin-direct-reset'
+      preLoaderRoute: typeof AuthAdminDirectResetRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_app/templates': {
       id: '/_app/templates'
       path: '/templates'
       fullPath: '/templates'
       preLoaderRoute: typeof AppTemplatesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/team': {
-      id: '/_app/team'
-      path: '/team'
-      fullPath: '/team'
-      preLoaderRoute: typeof AppTeamRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/suppressions': {
@@ -491,6 +536,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSendMailRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/organization': {
+      id: '/_app/organization'
+      path: '/organization'
+      fullPath: '/organization'
+      preLoaderRoute: typeof AppOrganizationRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/mail-configs': {
       id: '/_app/mail-configs'
       path: '/mail-configs'
@@ -519,18 +571,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppContactsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/admin/_layout/users': {
-      id: '/admin/_layout/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AdminLayoutUsersRouteImport
-      parentRoute: typeof AdminLayoutRoute
-    }
     '/admin/_layout/security': {
       id: '/admin/_layout/security'
       path: '/security'
       fullPath: '/admin/security'
       preLoaderRoute: typeof AdminLayoutSecurityRouteImport
+      parentRoute: typeof AdminLayoutRoute
+    }
+    '/admin/_layout/organizations': {
+      id: '/admin/_layout/organizations'
+      path: '/organizations'
+      fullPath: '/admin/organizations'
+      preLoaderRoute: typeof AdminLayoutOrganizationsRouteImport
       parentRoute: typeof AdminLayoutRoute
     }
     '/admin/_layout/dashboard': {
@@ -540,6 +592,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLayoutDashboardRouteImport
       parentRoute: typeof AdminLayoutRoute
     }
+    '/_app/email-history_/$id/edit': {
+      id: '/_app/email-history_/$id/edit'
+      path: '/email-history/$id/edit'
+      fullPath: '/email-history/$id/edit'
+      preLoaderRoute: typeof AppEmailHistoryIdEditRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -548,13 +607,14 @@ interface AppRouteChildren {
   AppEmailHistoryRoute: typeof AppEmailHistoryRoute
   AppEventsRoute: typeof AppEventsRoute
   AppMailConfigsRoute: typeof AppMailConfigsRoute
+  AppOrganizationRoute: typeof AppOrganizationRoute
   AppSendMailRoute: typeof AppSendMailRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppStatisticsRoute: typeof AppStatisticsRoute
   AppSupportRoute: typeof AppSupportRoute
   AppSuppressionsRoute: typeof AppSuppressionsRoute
-  AppTeamRoute: typeof AppTeamRoute
   AppTemplatesRoute: typeof AppTemplatesRoute
+  AppEmailHistoryIdEditRoute: typeof AppEmailHistoryIdEditRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -562,18 +622,20 @@ const AppRouteChildren: AppRouteChildren = {
   AppEmailHistoryRoute: AppEmailHistoryRoute,
   AppEventsRoute: AppEventsRoute,
   AppMailConfigsRoute: AppMailConfigsRoute,
+  AppOrganizationRoute: AppOrganizationRoute,
   AppSendMailRoute: AppSendMailRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppStatisticsRoute: AppStatisticsRoute,
   AppSupportRoute: AppSupportRoute,
   AppSuppressionsRoute: AppSuppressionsRoute,
-  AppTeamRoute: AppTeamRoute,
   AppTemplatesRoute: AppTemplatesRoute,
+  AppEmailHistoryIdEditRoute: AppEmailHistoryIdEditRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface AuthRouteChildren {
+  AuthAdminDirectResetRoute: typeof AuthAdminDirectResetRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
@@ -583,6 +645,7 @@ interface AuthRouteChildren {
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthAdminDirectResetRoute: AuthAdminDirectResetRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
@@ -595,14 +658,14 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 interface AdminLayoutRouteChildren {
   AdminLayoutDashboardRoute: typeof AdminLayoutDashboardRoute
+  AdminLayoutOrganizationsRoute: typeof AdminLayoutOrganizationsRoute
   AdminLayoutSecurityRoute: typeof AdminLayoutSecurityRoute
-  AdminLayoutUsersRoute: typeof AdminLayoutUsersRoute
 }
 
 const AdminLayoutRouteChildren: AdminLayoutRouteChildren = {
   AdminLayoutDashboardRoute: AdminLayoutDashboardRoute,
+  AdminLayoutOrganizationsRoute: AdminLayoutOrganizationsRoute,
   AdminLayoutSecurityRoute: AdminLayoutSecurityRoute,
-  AdminLayoutUsersRoute: AdminLayoutUsersRoute,
 }
 
 const AdminLayoutRouteWithChildren = AdminLayoutRoute._addFileChildren(
@@ -614,6 +677,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   ContactFormRoute: ContactFormRoute,
+  OrganizationSelectRoute: OrganizationSelectRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   AdminLayoutRoute: AdminLayoutRouteWithChildren,
   AdminIndexRoute: AdminIndexRoute,

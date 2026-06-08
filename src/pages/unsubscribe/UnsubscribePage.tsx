@@ -54,7 +54,12 @@ export function UnsubscribePage() {
         setIsSubmitting(true);
         setError(null);
         try {
-            await suppressionService.addSuppression(email, templateId, selectedReason, token);
+            await suppressionService.confirmUnsubscribe({ 
+                email, 
+                templateId, 
+                reason: selectedReason, 
+                token 
+            });
             setIsSuccess(true);
             toast.success("Abonelikten başarıyla ayrıldınız.");
         } catch (err: unknown) {

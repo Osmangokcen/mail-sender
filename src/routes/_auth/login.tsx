@@ -54,10 +54,14 @@ function LoginPage() {
       }
 
       const userObj = response.user;
-      if (userObj && userObj.firstName) {
+      if (userObj && userObj.name) {
+        const nameParts = userObj.name.split(' ');
+        const firstName = nameParts[0] || '';
+        const lastName = nameParts.slice(1).join(' ') || '';
+
         login(finalToken, {
-          firstName: userObj.firstName,
-          lastName: userObj.lastName || '',
+          firstName,
+          lastName,
           email: email,
           role: userObj.role
         });
@@ -81,7 +85,7 @@ function LoginPage() {
       }
 
       toast.success("Giriş Başarılı");
-      await navigate({ to: '/mail-configs' });
+      await navigate({ to: '/organization-select' });
 
     } catch (error: unknown) {
       // validation suppression'ı kapattık ki backend'den gelen "disabled" hatasını okuyabilelim

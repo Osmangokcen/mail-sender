@@ -61,11 +61,10 @@ export function AdminLoginPage() {
                         )}
                         <div className="space-y-2">
                             <Label htmlFor="email">E-posta Adresi</Label>
-                            <Input 
-                                id="email" 
-                                type="text" 
-                                placeholder="admin@gmail.com" 
-                                required 
+                            <Input
+                                id="email"
+                                type="email"
+                                required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                             />
@@ -73,10 +72,10 @@ export function AdminLoginPage() {
                         <div className="space-y-2">
                             <Label htmlFor="password">Şifre</Label>
                             <div className="relative">
-                                <Input 
-                                    id="password" 
-                                    type={showPassword ? "text" : "password"} 
-                                    required 
+                                <Input
+                                    id="password"
+                                    type={showPassword ? "text" : "password"}
+                                    required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     className="pr-10"
@@ -88,6 +87,14 @@ export function AdminLoginPage() {
                                 >
                                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                 </button>
+                            </div>
+                            <div className="flex justify-end">
+                                <Link
+                                    to="/admin-direct-reset"
+                                    className="text-xs text-blue-600 hover:underline"
+                                >
+                                    Şifremi unuttum
+                                </Link>
                             </div>
                         </div>
                     </CardContent>

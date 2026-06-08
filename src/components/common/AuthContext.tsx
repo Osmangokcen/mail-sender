@@ -52,6 +52,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const logout = () => {
         Cookies.remove('token');
         Cookies.remove('username');
+        Cookies.remove('selectedOrgId');
+        Cookies.remove('selectedOrgCode');
+        Cookies.remove('selectedOrgName');
         setUser(null);
     };
 

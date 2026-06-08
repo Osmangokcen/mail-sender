@@ -14,10 +14,14 @@ export const Route = createFileRoute('/_app')({
     component: AppLayout,
 })
 
+import { RoleProvider } from '@/components/common/RoleContext';
+
 function AppLayout() {
     return (
-        <DashboardLayout>
-            <Outlet />
-        </DashboardLayout>
+        <RoleProvider>
+            <DashboardLayout>
+                <Outlet />
+            </DashboardLayout>
+        </RoleProvider>
     )
 }

@@ -19,9 +19,11 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/utils/errorHandler"
-import { ConfirmActionModal } from "@/pages/team/ConfirmActionModal"
+import { ConfirmActionModal } from "@/pages/organization/ConfirmActionModal"
+import { useRole } from "@/components/common/RoleContext"
 
 export function SuppressionsPage() {
+    const { canEdit } = useRole();
     const formatDate = (dateString: string) => {
         return new Intl.DateTimeFormat('tr-TR', {
             day: 'numeric',
@@ -44,7 +46,7 @@ export function SuppressionsPage() {
         isRefetching: isRefetchingSuppressions
     } = useQuery({
         queryKey: ['suppressions'],
-        queryFn: suppressionService.getSuppressions,
+        queryFn: () => suppressionService.getSuppressions(),
     });
 
     const { 
@@ -71,8 +73,8 @@ export function SuppressionsPage() {
 
     // Filter Logic
     const filteredSuppressions = useMemo(() => {
-        if (!suppressions) return [];
-        return suppressions.filter(item => {
+        if (!suppressions || !Array.isArray(suppressions)) return [];
+        return (suppressions as any[]).filter(item => {
             const matchesTemplate = selectedTemplateId === "all" || item.templateId === selectedTemplateId;
             const matchesSearch = item.email.toLowerCase().includes(searchTerm.toLowerCase());
             return matchesTemplate && matchesSearch;
@@ -204,14 +206,16 @@ export function SuppressionsPage() {
                                         </div>
                                     </TableCell>
                                     <TableCell className="py-4 px-6 text-right">
-                                        <Button 
-                                            variant="ghost" 
-                                            size="icon"
-                                            className="text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
-                                            onClick={() => handleDeleteClick(item.id)}
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
+                                        {canEdit && (
+                                            <Button 
+                                                variant="ghost" 
+                                                size="icon"
+                                                className="text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                                                onClick={() => handleDeleteClick(item.id)}
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             ))
@@ -225,7 +229,7 @@ export function SuppressionsPage() {
                 onClose={() => setSuppressionToDelete(null)}
                 onConfirm={() => suppressionToDelete && deleteMutation.mutate(suppressionToDelete)}
                 title="Kısıtlamayı Kaldır"
-                description={`${suppressions?.find(s => s.id === suppressionToDelete)?.email} adresini engellenenler listesinden kaldırmak istediğinize emin misiniz?`}
+                description={`${(suppressions as any[])?.find(s => s.id === suppressionToDelete)?.email} adresini engellenenler listesinden kaldırmak istediğinize emin misiniz?` || "Bu kısıtlamayı kaldırmak istediğinize emin misiniz?"}
                 confirmText="Kaldır"
                 isDestructive={true}
                 isLoading={deleteMutation.isPending}

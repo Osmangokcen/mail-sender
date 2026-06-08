@@ -11,11 +11,12 @@ import { Button } from '@/components/ui/button';
 import { RefreshCw, Download, Inbox, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getErrorMessage } from "@/utils/errorHandler";
-import { ConfirmActionModal } from '@/pages/team/ConfirmActionModal';
+import { ConfirmActionModal } from '@/pages/organization/ConfirmActionModal';
+import { useRole } from '@/components/common/RoleContext';
 
 const columnHelper = createColumnHelper<ContactResponse>();
 
-const getColumns = (onDelete: (id: string) => void) => [
+const getColumns = (onDelete: (id: string) => void, canEdit: boolean) => [
     columnHelper.accessor('email', {
         header: 'E-posta',
         cell: info => (
@@ -61,23 +62,27 @@ const getColumns = (onDelete: (id: string) => void) => [
     columnHelper.display({
         id: "actions",
         header: "",
-        cell: ({ row }) => (
-            <div className="flex justify-end pr-4">
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-8 w-8 p-0 text-slate-400 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-600 dark:hover:text-red-400 transition-colors rounded-full"
-                    onClick={() => onDelete(row.original.id)}
-                    title="Bu kaydı sil"
-                >
-                    <Trash2 className="h-4 w-4" />
-                </Button>
-            </div>
-        )
+        cell: ({ row }) => {
+            if (!canEdit) return null;
+            return (
+                <div className="flex justify-end pr-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 w-8 p-0 text-slate-400 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-600 dark:hover:text-red-400 transition-all rounded-full focus:opacity-100"
+                        onClick={() => onDelete(row.original.id)}
+                        title="Bu kaydı sil"
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                </div>
+            );
+        }
     }),
 ];
 
 export function ContactsPage() {
+    const { canEdit } = useRole();
     const [data, setData] = useState<ContactResponse[]>([]);
     
     // Deletion states
@@ -163,7 +168,7 @@ export function ContactsPage() {
 
     const table = useReactTable({
         data,
-        columns: getColumns(handleDeleteClick),
+        columns: getColumns(handleDeleteClick, canEdit),
         getCoreRowModel: getCoreRowModel(),
     });
 

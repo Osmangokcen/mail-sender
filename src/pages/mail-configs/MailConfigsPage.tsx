@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/utils/errorHandler"
-import { ConfirmActionModal } from "@/pages/team/ConfirmActionModal"
+import { ConfirmActionModal } from "@/pages/organization/ConfirmActionModal"
+import { useRole } from "@/components/common/RoleContext"
 
 const emptyForm: MailConfigRequest = {
     title: "",
@@ -24,6 +25,7 @@ const emptyForm: MailConfigRequest = {
 };
 
 export function MailConfigsPage() {
+    const { canEdit } = useRole();
     const { data: configs, isLoading, error, refetch } = useQuery({
         queryKey: ['mailConfigs'],
         queryFn: mailConfigService.getMailConfigs,
@@ -153,49 +155,73 @@ export function MailConfigsPage() {
             <div className="grid gap-4 py-4 px-1">
                 <div className="grid gap-2">
                     <Label>Başlık <span className="text-red-500">*</span></Label>
-                    <Input placeholder="Örn: Aselsis Mail" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+                    <Input 
+                        value={form.title} 
+                        disabled={!canEdit}
+                        onChange={(e) => setForm({ ...form, title: e.target.value })} 
+                    />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
                         <Label>Host <span className="text-red-500">*</span></Label>
-                        <Input placeholder="smtp.gmail.com" value={form.host} onChange={(e) => setForm({ ...form, host: e.target.value })} />
+                        <Input 
+                            value={form.host} 
+                            disabled={!canEdit}
+                            onChange={(e) => setForm({ ...form, host: e.target.value })} 
+                        />
                     </div>
                     <div className="grid gap-2">
                         <Label>Port</Label>
-                        <Input type="number" placeholder="587" value={form.port} onChange={(e) => setForm({ ...form, port: Number(e.target.value) })} />
+                        <Input 
+                            type="number" 
+                            value={form.port} 
+                            disabled={!canEdit}
+                            onChange={(e) => setForm({ ...form, port: Number(e.target.value) })} 
+                        />
                     </div>
                 </div>
                 <div className="grid gap-2">
                     <Label>Kullanıcı Adı (E-posta) <span className="text-red-500">*</span></Label>
-                    <Input placeholder="ornek@gmail.com" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
+                    <Input 
+                        value={form.username} 
+                        disabled={!canEdit}
+                        onChange={(e) => setForm({ ...form, username: e.target.value })} 
+                    />
                 </div>
                 <div className="grid gap-2">
                     <Label>Şifre / Uygulama Anahtarı <span className="text-red-500">*</span></Label>
-                    <Input type="password" placeholder="••••••••" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+                    <Input 
+                        type="password" 
+                        value={form.password} 
+                        disabled={!canEdit}
+                        onChange={(e) => setForm({ ...form, password: e.target.value })} 
+                    />
                 </div>
                 <div className="flex items-center gap-3">
                     <input
                         type="checkbox"
                         id={`ssl-${isEdit ? 'edit' : 'add'}`}
-                        className="h-4 w-4 rounded accent-primary"
+                        className="h-4 w-4 rounded accent-primary disabled:opacity-50"
                         checked={form.useSSL}
+                        disabled={!canEdit}
                         onChange={(e) => setForm({ ...form, useSSL: e.target.checked })}
                     />
-                    <Label htmlFor={`ssl-${isEdit ? 'edit' : 'add'}`}>SSL Kullan</Label>
+                    <Label htmlFor={`ssl-${isEdit ? 'edit' : 'add'}`} className={!canEdit ? 'opacity-50 cursor-not-allowed' : ''}>SSL Kullan</Label>
                 </div>
 
                 <div className="h-px bg-slate-100 my-2"></div>
 
-                <div className="flex items-center gap-3 bg-blue-50/50 p-3 rounded border border-blue-100 mt-1">
+                <div className={`flex items-center gap-3 p-3 rounded border mt-1 ${!canEdit ? 'bg-slate-50 border-slate-100' : 'bg-blue-50/50 border-blue-100'}`}>
                     <input
                         type="checkbox"
                         id={`default-${isEdit ? 'edit' : 'add'}`}
-                        className="h-4 w-4 rounded accent-primary"
+                        className="h-4 w-4 rounded accent-primary disabled:opacity-50"
                         checked={form.default}
+                        disabled={!canEdit}
                         onChange={(e) => setForm({ ...form, default: e.target.checked })}
                     />
-                    <Label htmlFor={`default-${isEdit ? 'edit' : 'add'}`} className="text-blue-900 cursor-pointer">
+                    <Label htmlFor={`default-${isEdit ? 'edit' : 'add'}`} className={`${!canEdit ? 'text-slate-400 cursor-not-allowed' : 'text-blue-900 cursor-pointer'}`}>
                         Bu ayarı Varsayılan Servis olarak belirle
                     </Label>
                 </div>
@@ -214,7 +240,7 @@ export function MailConfigsPage() {
                 </div>
                 <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
                     <DialogTrigger asChild>
-                        <Button className="gap-2">
+                        <Button className="gap-2" disabled={!canEdit}>
                             <Plus className="h-4 w-4" />
                             Yeni Servis Ekle
                         </Button>
@@ -232,7 +258,7 @@ export function MailConfigsPage() {
                             </Button>
                             <div className="flex gap-2 w-full sm:w-auto">
                                 <Button variant="outline" onClick={() => setIsAddModalOpen(false)} className="w-full sm:w-auto">İptal</Button>
-                                <Button onClick={handleAddService} className="w-full sm:w-auto">Kaydet</Button>
+                                <Button onClick={handleAddService} disabled={!canEdit || isTesting} className="w-full sm:w-auto">Kaydet</Button>
                             </div>
                         </DialogFooter>
                     </DialogContent>
@@ -285,11 +311,20 @@ export function MailConfigsPage() {
                                 <DialogFooter className="flex flex-col sm:flex-row justify-between gap-2 sm:gap-0 mt-2">
                                     {!isEditMode ? (
                                         <>
-                                            <Button variant="outline" onClick={() => { if (selectedConfig?.id !== undefined) { setConfigToDelete(selectedConfig.id); setIsDeleteModalOpen(true); } }} className="gap-2 text-red-600 hover:text-red-700 hover:bg-red-50 border-gray-300 w-full sm:w-auto">
+                                            <Button 
+                                                variant="outline" 
+                                                onClick={() => { if (selectedConfig?.id !== undefined) { setConfigToDelete(selectedConfig.id); setIsDeleteModalOpen(true); } }} 
+                                                className="gap-2 text-red-600 hover:text-red-700 hover:bg-red-50 border-gray-300 w-full sm:w-auto"
+                                                disabled={!canEdit}
+                                            >
                                                 <Trash2 className="h-4 w-4" /> Servisi Sil
                                             </Button>
                                             <div className="flex gap-2 w-full sm:w-auto">
-                                                <Button onClick={() => setIsEditMode(true)} className="gap-2 w-full sm:w-auto">
+                                                <Button 
+                                                    onClick={() => setIsEditMode(true)} 
+                                                    className="gap-2 w-full sm:w-auto"
+                                                    disabled={!canEdit}
+                                                >
                                                     <Pencil className="h-4 w-4" /> Düzenle
                                                 </Button>
                                                 <Button variant="outline" onClick={() => setIsViewModalOpen(false)} className="w-full sm:w-auto">Kapat</Button>

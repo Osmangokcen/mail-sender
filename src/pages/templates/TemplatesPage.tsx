@@ -13,12 +13,14 @@ import { Textarea } from "@/components/ui/textarea"
 import { useMemo, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { getErrorMessage } from "@/utils/errorHandler"
-import { ConfirmActionModal } from "@/pages/team/ConfirmActionModal"
+import { ConfirmActionModal } from "@/pages/organization/ConfirmActionModal"
+import { useRole } from "@/components/common/RoleContext"
 
 
 type TabType = "email" | "autoreply" | "settings" | "test";
 
 export function TemplatesPage() {
+    const { canEdit } = useRole();
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [activeTab, setActiveTab] = useState<TabType>("email");
 
@@ -65,6 +67,9 @@ export function TemplatesPage() {
     const [isTesting, setIsTesting] = useState(false);
     const [testResult, setTestResult] = useState<string | null>(null);
     const [testStatus, setTestStatus] = useState<"success" | "warning" | "error" | null>(null);
+
+    // Email preview toggle
+    const [showEmailPreview, setShowEmailPreview] = useState(false);
 
     // Custom delete modal states
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -119,6 +124,7 @@ export function TemplatesPage() {
     }
 
     const handleInsertUnsubscribeLink = (currentStr: string, setStr: (val: string) => void) => {
+        if (!canEdit) return;
         const baseUrl = window.location.origin;
         // Kullanıcıların uygulamayı test/prod ortamında farklı URL'lerde çalıştırabileceğini hesaba katarak
         // window.location.origin ile dinamik alıyoruz. Backend'deki Unsubscribe API'si {{email}}, {{token}} ve {{templateId}} kullanacak.
@@ -289,15 +295,11 @@ export function TemplatesPage() {
                 template_params["token"] = `test_sub_${randomId}`;
             }
 
-            // API Key'i env değişkeninden oku
-            const apiKey = import.meta.env.VITE_API_KEY as string;
-
-            const response = await mailService.sendMailAselsend({
-                service_id: String(testMailConfigId),
-                template_id: String(selectedTemplate!.id),
-                api_key: String(apiKey || ""),
+            const response = await mailService.sendMail({
+                mailConfigId: testMailConfigId,
+                templateId: selectedTemplate!.id,
                 to: finalToEmail,
-                template_params
+                variables: template_params
             });
 
             // DispatchSummary: { total, success, suppressed, failed, status, suppressedEmails }
@@ -401,7 +403,7 @@ export function TemplatesPage() {
                     if (!open) resetCreateState();
                 }}>
                     <DialogTrigger asChild>
-                        <Button className="gap-2">
+                        <Button className="gap-2" disabled={!canEdit}>
                             <Plus className="h-4 w-4" />
                             Yeni Şablon Ekle
                         </Button>
@@ -529,7 +531,7 @@ export function TemplatesPage() {
 
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setIsCreateModalOpen(false)}>İptal</Button>
-                            <Button onClick={handleCreateTemplate}>Kaydet</Button>
+                            <Button onClick={handleCreateTemplate} disabled={!canEdit}>Kaydet</Button>
                         </DialogFooter>
                     </DialogContent>
                 </Dialog>
@@ -605,27 +607,59 @@ export function TemplatesPage() {
                                         </div>
                                         <div className="space-y-2 mt-2 border-t pt-4">
                                             <div className="flex justify-between items-center mb-1">
-                                                <Label>HTML İçerik (Önizleme Yok)</Label>
-                                                {isEditMode && (
-                                                    <Button
+                                                <Label>HTML İçerik</Label>
+                                                <div className="flex items-center gap-2">
+                                                    {isEditMode && (
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => handleInsertUnsubscribeLink(editContent, setEditContent)}
+                                                            className="h-7 text-xs bg-slate-50 hover:bg-slate-100"
+                                                        >
+                                                            <LinkIcon className="h-3 w-3 mr-1.5" />
+                                                            Abonelikten Ayrıl Linki Ekle
+                                                        </Button>
+                                                    )}
+                                                    <button
                                                         type="button"
-                                                        variant="outline"
-                                                        size="sm"
-                                                        onClick={() => handleInsertUnsubscribeLink(editContent, setEditContent)}
-                                                        className="h-7 text-xs bg-slate-50 hover:bg-slate-100"
+                                                        onClick={() => setShowEmailPreview(v => !v)}
+                                                        className={`h-7 px-3 text-xs rounded-md border font-medium transition-all ${
+                                                            showEmailPreview
+                                                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                                                                : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                                                        }`}
                                                     >
-                                                        <LinkIcon className="h-3 w-3 mr-1.5" />
-                                                        Abonelikten Ayrıl Linki Ekle
-                                                    </Button>
-                                                )}
+                                                        {showEmailPreview ? '✕ Önizlemeyi Kapat' : '👁 Önizle'}
+                                                    </button>
+                                                </div>
                                             </div>
 
-                                            <Textarea
-                                                readOnly={!isEditMode}
-                                                className={`min-h-[200px] font-mono text-sm ${!isEditMode ? "bg-slate-50 cursor-default" : ""}`}
-                                                value={isEditMode ? editContent : (selectedTemplate.content || "İçerik bulunamadı.")}
-                                                onChange={(e) => setEditContent(e.target.value)}
-                                            />
+                                            <div className={showEmailPreview ? 'grid grid-cols-1 md:grid-cols-2 gap-3' : ''}>
+                                                <Textarea
+                                                    readOnly={!isEditMode}
+                                                    className={`font-mono text-sm ${showEmailPreview ? 'min-h-[300px]' : 'min-h-[200px]'} ${!isEditMode ? "bg-slate-50 cursor-default" : ""}`}
+                                                    value={isEditMode ? editContent : (selectedTemplate.content || "İçerik bulunamadı.")}
+                                                    onChange={(e) => setEditContent(e.target.value)}
+                                                />
+                                                {showEmailPreview && (
+                                                    <div className="relative rounded-lg overflow-hidden border border-slate-200 shadow-inner bg-white" style={{ minHeight: 300 }}>
+                                                        <div className="absolute top-0 left-0 right-0 flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 border-b border-slate-200 z-10">
+                                                            <div className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></div>
+                                                            <div className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></div>
+                                                            <div className="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></div>
+                                                            <span className="ml-2 text-[10px] font-mono text-slate-400 uppercase tracking-widest">HTML Önizleme</span>
+                                                        </div>
+                                                        <iframe
+                                                            sandbox="allow-same-origin"
+                                                            srcDoc={isEditMode ? editContent : (selectedTemplate.content || '')}
+                                                            title="HTML Önizleme"
+                                                            className="w-full border-0"
+                                                            style={{ height: 300, marginTop: 32 }}
+                                                        />
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
                                 )}
@@ -717,7 +751,39 @@ export function TemplatesPage() {
 
                                 {/* TEST TAB (VIEW/EDIT) */}
                                 {activeTab === "test" && (
-                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                                    <div className="grid grid-cols-1 gap-6 mt-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
+
+                                        {/* HTML PREVIEW PANEL */}
+                                        <div className="rounded-xl overflow-hidden border border-slate-200 shadow-md bg-white">
+                                            <div className="flex items-center justify-between px-4 py-2.5 bg-gradient-to-r from-slate-100 to-slate-50 border-b border-slate-200">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="flex gap-1.5">
+                                                        <div className="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></div>
+                                                        <div className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></div>
+                                                        <div className="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></div>
+                                                    </div>
+                                                    <span className="text-[11px] font-mono font-semibold uppercase tracking-widest text-slate-400 ml-1">HTML Önizleme</span>
+                                                </div>
+                                                <span className="text-[10px] text-slate-400 italic">İçerik değiştikçe otomatik güncellenir</span>
+                                            </div>
+                                            {(isEditMode ? editContent : selectedTemplate.content) ? (
+                                                <iframe
+                                                    sandbox="allow-same-origin"
+                                                    srcDoc={isEditMode ? editContent : (selectedTemplate.content || '')}
+                                                    title="E-posta HTML Önizlemesi"
+                                                    className="w-full border-0 block"
+                                                    style={{ height: 420 }}
+                                                />
+                                            ) : (
+                                                <div className="flex flex-col items-center justify-center gap-3 py-16 text-slate-400">
+                                                    <Mail className="h-10 w-10 opacity-20" />
+                                                    <p className="text-sm italic">HTML içerik bulunamadı.</p>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {/* BOTTOM ROW: SETTINGS & CODE & RESULTS */}
+                                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                         {/* LEFT COLUMN: SETTINGS & PARAMS */}
                                         <div className="space-y-6">
                                             <div className="flex flex-col space-y-4 border border-slate-200 rounded-lg p-5 bg-white shadow-sm">
@@ -834,7 +900,7 @@ export function TemplatesPage() {
                                                 
                                                 <Button
                                                     onClick={handleTestEmail}
-                                                    disabled={isTesting || !testMailConfigId}
+                                                    disabled={isTesting || !testMailConfigId || !canEdit}
                                                     className="mt-4 gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition-all shadow-lg active:scale-95 disabled:opacity-50 disabled:grayscale"
                                                 >
                                                     {isTesting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
@@ -896,6 +962,7 @@ export function TemplatesPage() {
                                                 </div>
                                             </div>
                                         </div>
+                                        </div>
                                     </div>
                                 )}
                             </div>
@@ -909,12 +976,17 @@ export function TemplatesPage() {
                                             variant="outline"
                                             onClick={() => handleDeleteClick(selectedTemplate?.id || '')}
                                             className="gap-2 text-red-600 hover:text-red-700 hover:bg-red-50 border-gray-300 w-full sm:w-auto"
+                                            disabled={!canEdit}
                                         >
                                             <Trash2 className="h-4 w-4" />
                                             Şablonu Sil
                                         </Button>
                                         <div className="flex gap-2 w-full sm:w-auto">
-                                            <Button onClick={() => setIsEditMode(true)} className="w-full sm:w-auto gap-2">
+                                            <Button 
+                                                onClick={() => setIsEditMode(true)} 
+                                                className="w-full sm:w-auto gap-2"
+                                                disabled={!canEdit}
+                                            >
                                                 <Pencil className="h-4 w-4" />
                                                 Düzenle
                                             </Button>

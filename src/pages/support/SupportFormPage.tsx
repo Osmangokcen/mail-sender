@@ -5,12 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { Loader2, LifeBuoy, Send } from 'lucide-react';
-import { mailService } from '@/services/mailService';
-import { templateService } from '@/services/templateService';
-import { mailConfigService } from '@/services/mailConfigService';
+import { supportService } from '@/services/supportService';
 import { getErrorMessage } from '@/utils/errorHandler';
-
-const SUPPORT_TEMPLATE_NAME = "Destek Formu - Admin Bildirimi";
 
 export function SupportFormPage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -25,30 +21,6 @@ export function SupportFormPage() {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    // Dinamik olarak ID'leri bulur
-    const lookupConfiguration = async () => {
-        // 1. Mail servisini bul (Varsayılan veya ilk olanı seç)
-        const configs = await mailConfigService.getMailConfigs();
-        if (configs.length === 0) {
-            throw new Error("Lütfen önce en az bir 'Email Servisi' (SMTP) ekleyin!");
-        }
-        const activeConfig = configs.find(c => c.default) || configs[0];
-        const serviceId = String(activeConfig.id);
-
-        // 2. Şablonu ismine göre bul
-        const templates = await templateService.getTemplates();
-        const targetTemplate = templates.find(t => t.name.trim() === SUPPORT_TEMPLATE_NAME.trim());
-
-        if (!targetTemplate) {
-            throw new Error(`'${SUPPORT_TEMPLATE_NAME}' isimli şablon bulunamadı. Lütfen şablon isminin doğru olduğundan emin olun.`);
-        }
-
-        return {
-            serviceId,
-            templateId: targetTemplate.id,
-            templateToEmail: targetTemplate.toEmail // Şablondaki alıcıyı (Admin) alıyoruz
-        };
-    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -60,22 +32,11 @@ export function SupportFormPage() {
 
         setIsSubmitting(true);
         try {
-            // Yapılandırmayı dinamik olarak çözer
-            const { serviceId, templateId, templateToEmail } = await lookupConfiguration();
-
-            await mailService.sendMailAselsend({
-                service_id: serviceId,
-                template_id: templateId,
-                api_key: import.meta.env.VITE_API_KEY,
-                // ÖNCELİK: Şablondaki Admin maili. Yoksa formu dolduranın maili (hata almamak için)
-                to: templateToEmail || formData.email,
-                type: 'SUPPORT',
-                template_params: {
-                    name: formData.name,
-                    email: formData.email,
-                    phone: formData.phone || "Belirtilmedi",
-                    reason: formData.reason
-                }
+            await supportService.submitTicket({
+                name: formData.name,
+                email: formData.email,
+                phone: formData.phone,
+                reason: formData.reason
             });
 
             toast.success("Destek talebiniz başarıyla alındı. En kısa sürede size dönüş yapacağız.");

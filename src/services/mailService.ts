@@ -51,6 +51,27 @@ export interface GetEventsParams {
     size?: number;
 }
 
+export interface SendMailRequest {
+    mailConfigId: number;
+    templateId: string;
+    to: string;
+    fromName?: string;
+    replyTo?: string;
+    subject?: string;
+    body?: string;
+    bcc?: string;
+    cc?: string;
+    variables?: Record<string, string>;
+    saveContact?: boolean;
+    host?: string;
+    port?: number;
+    username?: string;
+    password?: string;
+    useSSL?: boolean;
+    useAuth?: boolean;
+    type?: string;
+}
+
 export interface AselsendRequest {
     service_id: string;
     template_id: string;
@@ -108,22 +129,32 @@ export const mailService = {
         });
     },
 
-    /** 3. Belirtilen Şablona Göre Otomatik E-Posta Gönder (EmailJS tarzı) */
+    /** 3. Belirtilen Şablona Göre Otomatik E-Posta Gönder (Paneliçi Kimlik Doğrulamalı) */
+    sendMail: async (request: SendMailRequest): Promise<DispatchSummary> => {
+        return await apiClient.post<DispatchSummary>("/dispatches", { data: request });
+    },
+
+    /** 3b. Harici Entegrasyonlar İçin API Key ile E-Posta Gönder (EmailJS tarzı) */
     sendMailAselsend: async (request: AselsendRequest): Promise<DispatchSummary> => {
         return await apiClient.post<DispatchSummary>("/aselsends/dispatches", { data: request });
     },
 
-    /** 4. Geçmişteki Spesifik Bir Gönderim Kaydını Sil */
+    /** 4. Tekil Geçmiş Kaydını Getir */
+    getHistoryById: async (id: number): Promise<MailLogResponse> => {
+        return await apiClient.get<MailLogResponse>(`/history/${id}`);
+    },
+
+    /** 5. Geçmişteki Spesifik Bir Gönderim Kaydını Sil */
     deleteHistory: async (id: number): Promise<void> => {
         await apiClient.delete(`/history/${id}`);
     },
 
-    /** 5. Başarısız Olan (veya Eski) Bir E-Postayı Tekrar Gönder */
+    /** 6. Başarısız Olan (veya Eski) Bir E-Postayı Tekrar Gönder */
     resendMail: async (id: number): Promise<void> => {
         await apiClient.post(`/history/${id}/resend`);
     },
 
-    /** 6. Demo/Test E-Postası Gönder — POST /emails/demo-dispatches */
+    /** 7. Demo/Test E-Postası Gönder — POST /emails/demo-dispatches */
     sendDemoMail: async (request: DemoMailRequest): Promise<string> => {
         return await apiClient.post<string>("/emails/demo-dispatches", { data: request });
     }

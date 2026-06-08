@@ -35,7 +35,7 @@ export function PasswordSettings() {
         setIsLoading(true);
         try {
             await authService.forgotPassword({ email });
-            toast.success("Şifre Sıfırlama İstendi", {
+            toast.success("Şifre Sıfırlama", {
                 description: `${email} adresine şifre sıfırlama bağlantısı iletildi. (Mail kutunuzu kontrol edin)`
             });
         } catch (error) {

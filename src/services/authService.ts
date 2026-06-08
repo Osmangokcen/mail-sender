@@ -111,8 +111,16 @@ export const authService = {
     return await apiClient.put<string>("/auth/change-password", { data: payload });
   },
 
-  /** 10. İki Aşamalı Doğrulamayı Aç/Kapat — PUT /auth/2fa */
   toggle2FA: async (enabled: boolean): Promise<string> => {
     return await apiClient.put<string>("/auth/2fa", { data: enabled });
+  },
+
+  /** 11. Admin Doğrudan Şifre Sıfırlama (Token Gerektirmez) — POST /auth/admin-direct-reset */
+  adminDirectReset: async (email: string, newPassword: string): Promise<void> => {
+    const backendPayload = { 
+      email, 
+      newPassword 
+    };
+    await apiClient.post("/auth/admin-direct-reset", { data: backendPayload });
   }
 };

@@ -11,14 +11,11 @@ export interface ContactResponse {
     updatedAt: string;
 }
 
-/** Swagger: ContactSubmitRequest → { name*, email*, category*, apiKey*, phone?, type? } */
+/** Swagger: ContactSubmitRequest → Yeni EmailJS Mimari İsteği: { apiKey*, templateId*, variables* } */
 export interface ContactSubmitRequest {
-    name: string;
-    email: string;
-    category: string;
     apiKey: string;
-    phone?: string;
-    type?: string;
+    templateId: string;
+    variables: Record<string, any>;
 }
 
 export const contactService = {
@@ -27,9 +24,9 @@ export const contactService = {
         return await apiClient.get<ContactResponse[]>("/contacts");
     },
 
-    /** 2. Yeni Bir Rehber/İletişim Formu Kaydı Gönder — POST /contacts/submit */
+    /** 2. YENİ: Dış Siteden Dinamik Şablon Gönderimi — POST /dispatches/external */
     submitContactForm: async (data: ContactSubmitRequest): Promise<string> => {
-        return await apiClient.post<string>("/contacts/submit", { data });
+        return await apiClient.post<string>("/dispatches/external", { data });
     },
 
     /** 3. Rehber Kaydını Sil — DELETE /contacts/{id} */

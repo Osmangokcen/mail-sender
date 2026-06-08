@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { teamService } from '@/services/teamService';
+import { organizationService, type OrganizationRole } from '@/services/organizationService';
 import { toast } from 'sonner';
 import { getErrorMessage } from "@/utils/errorHandler";
 import {
@@ -17,12 +17,13 @@ import { Label } from "@/components/ui/label"
 interface InviteMemberModalProps {
     isOpen: boolean;
     onClose: () => void;
-    teamId: number;
+    orgCode: string;
     onSuccess: () => void;
 }
 
-export function InviteMemberModal({ isOpen, onClose, teamId, onSuccess }: InviteMemberModalProps) {
+export function InviteMemberModal({ isOpen, onClose, orgCode, onSuccess }: InviteMemberModalProps) {
     const [email, setEmail] = useState('');
+    const [role, setRole] = useState<OrganizationRole>('MEMBER');
     const [isLoading, setIsLoading] = useState(false);
 
     const handleInvite = async (e: React.FormEvent) => {
@@ -34,12 +35,11 @@ export function InviteMemberModal({ isOpen, onClose, teamId, onSuccess }: Invite
 
         setIsLoading(true);
         try {
-            await teamService.inviteUser({ teamId, email });
+            await organizationService.inviteUser(orgCode, email, role);
             toast.success("Davet başarıyla gönderildi.");
             setEmail('');
             onSuccess();
         } catch (error) {
-            console.error("Davet gönderilirken hata:", error);
             toast.error(getErrorMessage(error, "Davet gönderilemedi."));
         } finally {
             setIsLoading(false);
@@ -53,7 +53,7 @@ export function InviteMemberModal({ isOpen, onClose, teamId, onSuccess }: Invite
                     <DialogHeader>
                         <DialogTitle>Yeni Üye Davet Et</DialogTitle>
                         <DialogDescription>
-                            Ekibinize katılmasını istediğiniz kişinin e-posta adresini girin.
+                            Organizasyonunuza katılmasını istediğiniz kişinin e-posta adresini ve rolünü belirleyin.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
@@ -67,6 +67,21 @@ export function InviteMemberModal({ isOpen, onClose, teamId, onSuccess }: Invite
                                 onChange={(e) => setEmail(e.target.value)}
                                 autoFocus
                             />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="role">Rol</Label>
+                            <select 
+                                id="role"
+                                className="flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                value={role} 
+                                onChange={(e) => setRole(e.target.value as OrganizationRole)}
+                            >
+                                <option value="MEMBER">Üye</option>
+                                <option value="MANAGER">Yönetici</option>
+                            </select>
+                            <p className="text-[11px] text-slate-500">
+                                Yöneticiler organizasyon ayarlarını düzenleyebilir. Üyeler temel özellikleri kullanabilir.
+                            </p>
                         </div>
                     </div>
                     <DialogFooter>

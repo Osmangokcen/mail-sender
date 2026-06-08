@@ -2,7 +2,7 @@ import React, { useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import {
     LayoutDashboard,
-    Users,
+    Building2,
     Settings,
     LogOut
 } from 'lucide-react';
@@ -16,7 +16,7 @@ interface NavItem {
 
 const navigation: NavItem[] = [
     { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
-    { name: 'Kullanıcılar', href: '/admin/users', icon: Users },
+    { name: 'Organizasyonlar', href: '/admin/organizations', icon: Building2 },
     { name: 'Güvenlik', href: '/admin/security', icon: Settings },
 ];
 
