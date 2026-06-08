@@ -80,9 +80,9 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-white px-4 sm:px-6 shadow-sm">
                 <div className="flex items-center gap-2 text-primary">
                     <div className="h-8 w-8 overflow-hidden rounded-md shadow-sm border border-border">
-                        <SecureOrgLogo 
-                            orgCode={selectedOrg?.orgCode || ''} 
-                            orgName={selectedOrg?.name || ''} 
+                        <SecureOrgLogo
+                            orgCode={selectedOrg?.orgCode || ''}
+                            orgName={selectedOrg?.name || ''}
                             hasLogo={!!(fullOrgData?.logoPath || selectedOrg?.logoPath)}
                             className="h-full w-full object-contain"
                             fallbackClassName="h-full w-full flex items-center justify-center bg-primary/10 text-[10px] font-bold"

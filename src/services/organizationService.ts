@@ -163,7 +163,7 @@ export const organizationService = {
   updateOrganizationLogo: async (orgCode: string, file: File): Promise<string> => {
     const formData = new FormData();
     formData.append("file", file);
-    
+
     return await apiClient.post<string>(`/organization/${orgCode}/logo`, formData, {
       headers: {
         "Content-Type": "multipart/form-data"

@@ -117,9 +117,9 @@ export const authService = {
 
   /** 11. Admin Doğrudan Şifre Sıfırlama (Token Gerektirmez) — POST /auth/admin-direct-reset */
   adminDirectReset: async (email: string, newPassword: string): Promise<void> => {
-    const backendPayload = { 
-      email, 
-      newPassword 
+    const backendPayload = {
+      email,
+      newPassword
     };
     await apiClient.post("/auth/admin-direct-reset", { data: backendPayload });
   }
